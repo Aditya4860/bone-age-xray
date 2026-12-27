@@ -45,15 +45,15 @@ Done when: `pytest` runs (even with zero tests), `ruff check .` is clean, the tr
 
 ## Phase 1: Data checks and the internal split
 
-- [ ] `notebooks/01_explore.ipynb`: bone age histograms by sex, image size distribution, 12 sample images,
+- [x] `notebooks/01_explore.ipynb`: bone age histograms by sex, image size distribution, 12 sample images,
       a look for burnt-in text markers and inverted or odd images
-- [ ] Inspect the RSNA validation files: report the CSV name, column names, row count and how ids map to image
+- [x] Inspect the RSNA validation files: report the CSV name, column names, row count and how ids map to image
       files. Do not compute anything on its labels
-- [ ] `boneage.data --make-split`: 90/10 split of the training CSV, stratified by sex and 12-month bone age bins,
+- [x] `boneage.data --make-split`: 90/10 split of the training CSV, stratified by sex and 12-month bone age bins,
       seed 42, saved to `splits/train_val_split.csv` (ids and fold only)
-- [ ] `BoneAgeDataset` returning `(image, male, target)` where target is the standardised bone age; mean and std
+- [x] `BoneAgeDataset` returning `(image, male, target)` where target is the standardised bone age; mean and std
       come from the internal training fold only and are saved to `results/target_stats.json`
-- [ ] Tests with synthetic images: dataset length, tensor shapes, target round-trip back to months
+- [x] Tests with synthetic images: dataset length, tensor shapes, target round-trip back to months
 
 Done when: the split file is committed, the notebook runs top to bottom, and tests pass.
 

@@ -58,6 +58,10 @@ This is the final test set. Only `boneage.evaluate --final` may load it. All tun
 | `boneage-validation-dataset-1/` | 800 images |
 | `boneage-validation-dataset-2/` | 625 images |
 
+The CSV has 1,425 rows and the columns `Image ID`, `male` and `Bone Age (months)`. The names differ from the training CSV, so
+the loader for the final evaluation has to map them. Each image is `<Image ID>.png`, in either of the two folders. Every id
+has exactly one image, and none of the ids are in the training set. Only the header and the id column were read to check this.
+
 ### Upload to Kaggle as a private dataset
 
 1. Create `data/rsna_val/dataset-metadata.json` with this content:

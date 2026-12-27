@@ -26,7 +26,8 @@ then tested externally on the USC Digital Hand Atlas by ethnic group. The work p
 ## Stack
 
 `torch`, `torchvision`, `timm`, `albumentations`, `opencv-python-headless`, `numpy`, `pandas`, `scikit-learn`,
-`pyyaml`, `matplotlib`, `grad-cam`, `gradio`, `huggingface_hub`, `kaggle`, `pytest`, `ruff`.
+`pyyaml`, `matplotlib`, `grad-cam`, `gradio`, `huggingface_hub`, `kaggle`, `pytest`, `ruff`, `ipykernel`,
+`nbconvert`.
 Pin exact versions in `requirements.txt` once Phase 0 installs them.
 
 ## Repo layout

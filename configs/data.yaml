@@ -1,0 +1,7 @@
+train_csv: data/rsna_train/boneage-training-dataset.csv
+train_image_dir: data/rsna_train/boneage-training-dataset/boneage-training-dataset
+split_csv: splits/train_val_split.csv
+target_stats_json: results/target_stats.json
+val_fraction: 0.1
+age_bin_months: 12
+seed: 42
