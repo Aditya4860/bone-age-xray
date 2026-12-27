@@ -1,6 +1,7 @@
 import subprocess
 import sys
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -9,8 +10,9 @@ import pytest
 import torch
 from conftest import Workspace
 
+from boneage.data import TargetStats
 from boneage.evaluate import compare_runs, error_table, load_checkpoint, predict_internal_fold, worst_cases
-from boneage.train import train
+from boneage.train import build_session, save_best, train
 
 REPO = Path(__file__).parents[1]
 CPU = torch.device("cpu")
@@ -75,6 +77,17 @@ def test_the_range_is_right_about_95_percent_of_the_time() -> None:
 def test_runs_on_different_images_are_not_compared(predictions: pd.DataFrame) -> None:
     with pytest.raises(ValueError, match="same images"):
         compare_runs(predictions, predictions.iloc[:-1])
+
+
+def test_weights_saved_before_chunk_size_existed_still_load(workspace: Workspace, tmp_path: Path) -> None:
+    session = build_session(workspace.run, CPU, pretrained=False)
+    path = tmp_path / "best.pt"
+    save_best(session, workspace.run, TargetStats(mean=127.0, std=41.0), {"epoch": 1, "val_mae": 11.0}, path)
+    state = torch.load(path, weights_only=True)
+    del state["run"]["chunk_size"]
+    torch.save(state, path)
+    _, run, _ = load_checkpoint(path, CPU)
+    assert run == replace(workspace.run, chunk_size=None)
 
 
 def test_a_saved_checkpoint_gives_the_predictions_it_was_saved_with(

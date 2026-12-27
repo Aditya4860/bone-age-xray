@@ -70,7 +70,7 @@ has exactly one image, and none of the ids are in the training set. Only the hea
    {
      "title": "RSNA Bone Age Validation",
      "id": "<user>/rsna-bone-age-validation",
-     "description": "Private copy of the RSNA Pediatric Bone Age Challenge validation set. Download page and terms: https://www.rsna.org/rsnai/ai-image-challenge/RSNA-Pediatric-Bone-Age-Challenge-2017. Citation: Halabi SS, Prevedello LM, Kalpathy-Cramer J, et al. The RSNA Pediatric Bone Age Machine Learning Challenge. Radiology 2018; 290(2):498-503.",
+     "description": "Private copy of the RSNA Pediatric Bone Age Challenge validation set. Download page and terms: https://www.rsna.org/rsnai/ai-image-challenge/RSNA-Pediatric-Bone-Age-Challenge-2017. Citation: Halabi SS, Prevedello LM, Kalpathy-Cramer J, et al. The RSNA Pediatric Bone Age Machine Learning Challenge. Radiology 2019; 290(2):498-503.",
      "licenses": [{ "name": "other" }]
    }
    ```
@@ -138,7 +138,7 @@ Both follow the
 - **When sharing the data in any form:** link to the RSNA download page and cite the paper below.
 
 > Halabi SS, Prevedello LM, Kalpathy-Cramer J, et al. The RSNA Pediatric Bone Age Machine Learning Challenge. Radiology
-> 2018; 290(2):498-503.
+> 2019; 290(2):498-503.
 
 The Kaggle copy of the training set lists its licence as "Other (specified in description)", but the description gives no
 terms, so this project follows RSNA's.

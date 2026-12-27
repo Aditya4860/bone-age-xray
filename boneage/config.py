@@ -108,13 +108,13 @@ class RunConfig:
     epochs: int
     warmup_epochs: int
     batch_size: int
-    chunk_size: int | None
     eval_batch_size: int
     learning_rate: float
     weight_decay: float
     grad_clip: float
     amp: bool
     seed: int
+    chunk_size: int | None = None
 
     def __post_init__(self) -> None:
         if self.epochs <= self.warmup_epochs:
