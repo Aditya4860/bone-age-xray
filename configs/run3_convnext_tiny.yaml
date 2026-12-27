@@ -1,0 +1,5 @@
+base: run_base.yaml
+name: run3_convnext_tiny
+backbone: convnext_tiny.in12k_ft_in1k
+image_size: 384
+cache_size: 384

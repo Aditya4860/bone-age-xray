@@ -1,0 +1,9 @@
+train_csv:
+  - data/rsna_train/boneage-training-dataset.csv
+split_csv: splits/train_val_split.csv
+target_stats_json: results/target_stats.json
+cache_dir: cache
+archive_root: null
+checkpoint_dir: checkpoints
+output_dir: outputs
+workers: 4

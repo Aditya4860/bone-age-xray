@@ -45,7 +45,9 @@ boneage/
   external.py        Digital Hand Atlas loader and per-group evaluation
   gradcam.py         heatmap generation and gallery
   baseline.py        mean-age-per-sex baseline
-configs/             data.yaml, prep*.yaml, and one YAML per run: run0.yaml ... run5.yaml, ablation_*.yaml
+  runlog.py          adds a finished run's row to results/runs.csv
+configs/             data.yaml, prep*.yaml, machine_*.yaml (folders and workers), run_base.yaml (settings all runs
+                     share), and one YAML per run with what differs: run1.yaml ... run5.yaml, ablation_*.yaml
 kaggle/
   pack.py            bundles the package into the one script a push uploads (bundle.py, not committed)
   prep/              kernel that builds the image cache
@@ -77,13 +79,15 @@ python -m boneage.preprocess --size 384 --size 512
 python kaggle/pack.py kaggle/prep
 python -m boneage.baseline
 python -m boneage.train --config configs/run1.yaml
+python -m boneage.runlog outputs/run1/summary.json
 python -m boneage.evaluate --checkpoint checkpoints/run4/best.pt
 python -m boneage.evaluate --checkpoint checkpoints/run5/best.pt --final
 python -m boneage.external --checkpoint checkpoints/run5/best.pt
 python -m boneage.gradcam --checkpoint checkpoints/run5/best.pt
+python kaggle/pack.py kaggle/train --config configs/run1.yaml
 kaggle kernels push -p kaggle/train
 kaggle kernels status <user>/boneage-train
-kaggle kernels output <user>/boneage-train -p outputs/<run>
+kaggle kernels output <user>/boneage-train -p .
 ```
 
 ## Kaggle workflow
@@ -91,8 +95,11 @@ kaggle kernels output <user>/boneage-train -p outputs/<run>
 - GPU: two T4s, about 30 GPU hours a week, 12-hour sessions. Train on one GPU unless a run needs more.
 - `kaggle/train/kernel-metadata.json` sets `enable_gpu: true` and lists `dataset_sources` and `kernel_sources`.
   The title must match the slug in `id`.
-- The kernel installs the repo from GitHub, or the script is copied in by a small packer, then runs one config.
-- Every epoch saves `last.pt` and, when validation MAE improves, `best.pt` to `/kaggle/working`. Training resumes
-  from `last.pt` if it exists.
-- After a run: download outputs, append the row to `results/runs.csv`, report the MAE to the user, and propose the
-  next run.
+- `kaggle/pack.py` bundles the package, the split and one chosen config into the script that is pushed. Commit first,
+  so the run records a clean commit.
+- Every epoch saves `last.pt` and, when validation MAE improves, `best.pt` to `/kaggle/working/checkpoints/<run>/`.
+  Training resumes from `last.pt` if it exists. A new push starts with an empty `/kaggle/working`, so each run has to
+  fit in one session.
+- After a run: download outputs into the repo root, which fills `checkpoints/<run>/` and `outputs/<run>/`. Do this
+  before the next push. Then append the row to `results/runs.csv` with `boneage.runlog`, report the MAE to the user,
+  and propose the next run.

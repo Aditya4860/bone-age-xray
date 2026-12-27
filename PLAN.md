@@ -66,7 +66,7 @@ Done when: the split file is committed, the notebook runs top to bottom, and tes
 - [x] `kaggle/prep/`: a CPU kernel that builds both caches from `kmader/rsna-bone-age` and the private validation
       dataset into `/kaggle/working`. Ask before pushing it
 - [x] Training kernels attach the prep kernel's output through `kernel_sources`, so the cache is built once. Set in
-      `kaggle/train/kernel-metadata.json`; the first training run in Phase 3 will test it
+      `kaggle/train/kernel-metadata.json`; run 1 in Phase 4 will be its first real test
 
 Done when: the prep kernel has finished, its output has 12,611 training files and 1,425 validation files per size,
 and a contact sheet of 16 cached images looks correct.

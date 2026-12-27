@@ -10,6 +10,8 @@ from boneage.config import ImageSource, PrepConfig, load_prep_config
 from boneage.data import BoneAgeDataset, TargetStats, read_grayscale
 from boneage.preprocess import (
     build_cache,
+    cached_folder,
+    find_archive,
     find_images,
     folder_images,
     pad_to_square,
@@ -163,3 +165,28 @@ def test_dataset_reads_the_cache(config: PrepConfig) -> None:
     labels = pd.DataFrame({"id": IMAGE_IDS, "boneage": [12, 60, 120, 180], "male": [True, False, True, False]})
     dataset = BoneAgeDataset(labels, config.cache_dir / "64" / "demo", TargetStats(mean=100.0, std=50.0))
     assert all(dataset[index][0].shape == (1, 64, 64) for index in range(len(dataset)))
+
+
+@pytest.mark.parametrize("folder", [".", "boneage-prep", "notebooks/someone/boneage-prep", "a/b/c/d"])
+def test_an_archive_is_found_wherever_it_is_mounted(folder: str, tmp_path: Path) -> None:
+    archive = tmp_path / folder / "rsna_train_384.tar"
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    archive.touch()
+    (archive.parent / "rsna_val_384.tar").touch()
+    assert find_archive(tmp_path, "rsna_train_384.tar") == archive
+
+
+def test_a_missing_archive_error_lists_the_folders_there(tmp_path: Path) -> None:
+    (tmp_path / "somewhere" / "else").mkdir(parents=True)
+    with pytest.raises(FileNotFoundError, match="somewhere/else"):
+        find_archive(tmp_path, "rsna_train_384.tar")
+
+
+def test_the_cache_is_unpacked_only_when_it_is_not_there(config: PrepConfig, tmp_path: Path) -> None:
+    run(replace(config, archive_dir=tmp_path / "input" / "prep"))
+    fresh = tmp_path / "fresh"
+    folder = cached_folder("demo", 48, fresh, tmp_path / "input")
+    assert folder == fresh / "48" / "demo"
+    assert sorted(path.name for path in fresh.rglob("*.png")) == sorted(f"{image_id}.png" for image_id in IMAGE_IDS)
+    assert cached_folder("demo", 48, fresh, tmp_path / "nowhere") == folder
+    assert cached_folder("demo", 64, tmp_path / "local", None) == tmp_path / "local" / "64" / "demo"

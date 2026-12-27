@@ -18,6 +18,7 @@ from boneage.data import read_grayscale
 DEFAULT_CONFIG = Path("configs/prep.yaml")
 MANIFEST_NAME = "manifest.csv"
 CONTACT_SHEET_NAME = "contact_sheet.png"
+ARCHIVE_SEARCH_DEPTH = 4
 SHEET_TILE = 256
 SHEET_GAP = 8
 SHEET_GAP_GREY = 160
@@ -100,6 +101,24 @@ def unpack_archive(archive: Path, cache_dir: Path) -> None:
     cache_dir.mkdir(parents=True, exist_ok=True)
     with tarfile.open(archive) as tar:
         tar.extractall(cache_dir, filter="data")
+
+
+def find_archive(root: Path, name: str) -> Path:
+    """Find an archive by name up to four folders below `root`, because Kaggle does not document its mount paths."""
+    for depth in range(ARCHIVE_SEARCH_DEPTH + 1):
+        matches = sorted(root.glob("*/" * depth + name))
+        if matches:
+            return matches[0]
+    folders = [path.as_posix() for depth in range(1, ARCHIVE_SEARCH_DEPTH) for path in sorted(root.glob("*/" * depth))]
+    raise FileNotFoundError(f"{name} is not under {root}. Folders there: {folders}")
+
+
+def cached_folder(source_name: str, size: int, cache_dir: Path, archive_root: Path | None) -> Path:
+    """Return the folder of cached images, first unpacking this source's archive if the folder does not exist."""
+    folder = cache_dir / str(size) / source_name
+    if archive_root is not None and not folder.is_dir():
+        unpack_archive(find_archive(archive_root, f"{source_name}_{size}.tar"), cache_dir)
+    return folder
 
 
 def archive_images(archive: Path) -> Iterator[tuple[int, bytes]]:

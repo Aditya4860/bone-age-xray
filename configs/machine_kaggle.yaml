@@ -1,0 +1,10 @@
+train_csv:
+  - /kaggle/input/datasets/kmader/rsna-bone-age/boneage-training-dataset.csv
+  - /kaggle/input/rsna-bone-age/boneage-training-dataset.csv
+split_csv: splits/train_val_split.csv
+target_stats_json: results/target_stats.json
+cache_dir: /tmp/cache
+archive_root: /kaggle/input
+checkpoint_dir: /kaggle/working/checkpoints
+output_dir: /kaggle/working/outputs
+workers: 4

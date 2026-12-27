@@ -25,6 +25,7 @@ checkpoints/
 
 *.zip
 *.tar
+*.log
 
 .env
 kaggle.json

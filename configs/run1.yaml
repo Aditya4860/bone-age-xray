@@ -1,0 +1,8 @@
+base: run_base.yaml
+name: run1
+backbone: resnet50.a1_in1k
+image_size: 256
+cache_size: 512
+train_limit: 2000
+epochs: 5
+learning_rate: 0.0003

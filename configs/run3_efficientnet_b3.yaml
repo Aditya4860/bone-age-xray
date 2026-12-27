@@ -1,0 +1,6 @@
+base: run_base.yaml
+name: run3_efficientnet_b3
+backbone: efficientnet_b3.ra2_in1k
+image_size: 384
+cache_size: 384
+learning_rate: 0.0003

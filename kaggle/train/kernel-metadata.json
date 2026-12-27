@@ -6,6 +6,8 @@
   "kernel_type": "script",
   "is_private": true,
   "enable_gpu": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "docker_image_pinning_type": "original",
   "enable_internet": true,
   "dataset_sources": ["kmader/rsna-bone-age"],
   "competition_sources": [],

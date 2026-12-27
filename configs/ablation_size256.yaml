@@ -1,0 +1,5 @@
+base: run_base.yaml
+name: ablation_size256
+backbone: convnext_tiny.in12k_ft_in1k
+image_size: 256
+cache_size: 512

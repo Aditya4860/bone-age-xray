@@ -1,0 +1,8 @@
+base: run_base.yaml
+name: ablation_clahe
+backbone: convnext_tiny.in12k_ft_in1k
+image_size: 384
+cache_size: 384
+clahe: true
+pixel_mean: 0.181
+pixel_std: 0.208
