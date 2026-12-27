@@ -194,9 +194,9 @@ def write_history(history: list[dict[str, float]], path: Path) -> None:
     pd.DataFrame(history).to_csv(path, index=False, lineterminator="\n")
 
 
-def write_predictions(dataset: BoneAgeDataset, predicted_months: np.ndarray, path: Path) -> None:
+def predictions_table(dataset: BoneAgeDataset, predicted_months: np.ndarray) -> pd.DataFrame:
     table = pd.DataFrame({"id": dataset.ids, "male": dataset.male == 1, "boneage": dataset.months})
-    table.assign(predicted=predicted_months.round(DECIMALS)).to_csv(path, index=False, lineterminator="\n")
+    return table.assign(predicted=predicted_months.round(DECIMALS))
 
 
 def summarise(run: RunConfig, history: list[dict[str, float]], device: torch.device) -> RunRecord:
@@ -294,7 +294,8 @@ def train(run: RunConfig, machine: MachineConfig, device: torch.device) -> RunRe
         row, predicted = run_epoch(session, train_loader, val_loader, run, stats, epoch)
         if row["val_mae"] < min((earlier["val_mae"] for earlier in history), default=math.inf):
             save_best(session, run, stats, row, checkpoint_dir / BEST_NAME)
-            write_predictions(val_loader.dataset, predicted, output_dir / PREDICTIONS_NAME)
+            table = predictions_table(val_loader.dataset, predicted)
+            table.to_csv(output_dir / PREDICTIONS_NAME, index=False, lineterminator="\n")
         history.append(row)
         save_last(session, run, history, last_path)
         write_history(history, output_dir / HISTORY_NAME)

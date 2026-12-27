@@ -46,6 +46,7 @@ boneage/
   gradcam.py         heatmap generation and gallery
   baseline.py        mean-age-per-sex baseline
   runlog.py          adds a finished run's row to results/runs.csv
+  report.py          learning curve, breakdown, comparison and worst cases of a finished run
 configs/             data.yaml, prep*.yaml, machine_*.yaml (folders and workers), run_base.yaml (settings all runs
                      share), and one YAML per run with what differs: run1.yaml ... run5.yaml, ablation_*.yaml
 kaggle/
@@ -80,6 +81,7 @@ python kaggle/pack.py kaggle/prep
 python -m boneage.baseline
 python -m boneage.train --config configs/run1.yaml
 python -m boneage.runlog outputs/run1/summary.json
+python -m boneage.report run2 --against run1
 python -m boneage.evaluate --checkpoint checkpoints/run4/best.pt
 python -m boneage.evaluate --checkpoint checkpoints/run5/best.pt --final
 python -m boneage.external --checkpoint checkpoints/run5/best.pt
@@ -87,7 +89,8 @@ python -m boneage.gradcam --checkpoint checkpoints/run5/best.pt
 python kaggle/pack.py kaggle/train --config configs/run1.yaml
 kaggle kernels push -p kaggle/train
 kaggle kernels status <user>/boneage-train
-kaggle kernels output <user>/boneage-train -p .
+kaggle kernels output <user>/boneage-train -p . --file-pattern "(best\.pt|history|summary|val_predictions)"
+kaggle quota
 ```
 
 ## Kaggle workflow
@@ -101,5 +104,5 @@ kaggle kernels output <user>/boneage-train -p .
   Training resumes from `last.pt` if it exists. A new push starts with an empty `/kaggle/working`, so each run has to
   fit in one session.
 - After a run: download outputs into the repo root, which fills `checkpoints/<run>/` and `outputs/<run>/`. Do this
-  before the next push. Then append the row to `results/runs.csv` with `boneage.runlog`, report the MAE to the user,
-  and propose the next run.
+  before the next push. Then append the row to `results/runs.csv` with `boneage.runlog`, run `boneage.report`,
+  report the MAE to the user, and propose the next run.

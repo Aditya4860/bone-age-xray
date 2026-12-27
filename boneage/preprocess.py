@@ -161,15 +161,18 @@ def save_and_verify(manifest: pd.DataFrame, config: PrepConfig) -> None:
         print(f"{place}: {checked} images verified", flush=True)
 
 
-def make_contact_sheet(folder: Path, image_ids: list[int]) -> np.ndarray:
+def make_contact_sheet(folder: Path, image_ids: list[int], captions: list[str] | None = None) -> np.ndarray:
+    """Tile images into one grid. Each tile shows its caption, or its id when there are no captions."""
+    texts = captions or [str(image_id) for image_id in image_ids]
     columns = int(np.ceil(np.sqrt(len(image_ids))))
     lines = int(np.ceil(len(image_ids) / columns))
     step = SHEET_TILE + SHEET_GAP
     sheet = np.full((lines * step + SHEET_GAP, columns * step + SHEET_GAP), SHEET_GAP_GREY, dtype=np.uint8)
-    for position, image_id in enumerate(image_ids):
+    for position, (image_id, text) in enumerate(zip(image_ids, texts, strict=True)):
         line, column = divmod(position, columns)
         tile = resize_square(read_grayscale(folder / f"{image_id}.png"), SHEET_TILE)
-        cv2.putText(tile, str(image_id), (6, SHEET_TILE - 8), cv2.FONT_HERSHEY_SIMPLEX, 0.5, SHEET_TEXT_GREY, 1)
+        for grey, thickness in ((0, 3), (SHEET_TEXT_GREY, 1)):
+            cv2.putText(tile, text, (6, SHEET_TILE - 8), cv2.FONT_HERSHEY_SIMPLEX, 0.5, grey, thickness)
         top, left = SHEET_GAP + line * step, SHEET_GAP + column * step
         sheet[top : top + SHEET_TILE, left : left + SHEET_TILE] = tile
     return sheet
