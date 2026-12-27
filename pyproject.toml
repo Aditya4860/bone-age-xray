@@ -1,0 +1,15 @@
+[project]
+name = "boneage"
+version = "0.1.0"
+description = "Predicts bone age in months from a left-hand X-ray and sex. A learning project, not a medical device."
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "NPY", "ANN"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
