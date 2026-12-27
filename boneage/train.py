@@ -255,6 +255,12 @@ def build_session(run: RunConfig, device: torch.device, pretrained: bool) -> Ses
     )
 
 
+def release_unused_memory(device: torch.device) -> None:
+    """Free cached GPU memory between training and validation, so a small card does not spill into system memory."""
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
+
+
 def run_epoch(
     session: Session, train_loader: DataLoader, val_loader: DataLoader, run: RunConfig, stats: TargetStats, epoch: int
 ) -> tuple[dict[str, float], np.ndarray]:
@@ -263,7 +269,9 @@ def run_epoch(
     started = time.perf_counter()
     train_loss = train_one_epoch(session, train_loader, run, epoch)
     train_seconds = time.perf_counter() - started
+    release_unused_memory(session.device)
     predicted = predict_months(session, val_loader, stats)
+    release_unused_memory(session.device)
     row = {
         "epoch": epoch,
         "train_loss": train_loss,
