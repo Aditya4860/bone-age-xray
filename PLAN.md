@@ -73,9 +73,9 @@ and a contact sheet of 16 cached images looks correct.
 
 ## Phase 3: Model, training loop and baseline
 
-- [ ] `boneage.baseline`: predict the internal-train mean bone age for each sex; report MAE on the internal
+- [x] `boneage.baseline`: predict the internal-train mean bone age for each sex; report MAE on the internal
       validation fold and write it to `results/runs.csv` as run 0
-- [ ] `BoneAgeNet`:
+- [x] `BoneAgeNet`:
 
   ```python
   class BoneAgeNet(nn.Module):
@@ -96,13 +96,14 @@ and a contact sheet of 16 cached images looks correct.
   ```
 
   A config flag `use_sex: false` drops the sex branch for the ablation.
-- [ ] Transforms: train = shift-scale-rotate (rotation up to 15 degrees), brightness and contrast, normalise;
+- [x] Transforms: train = shift-scale-rotate (rotation up to 15 degrees), brightness and contrast, normalise;
       eval = normalise only. No vertical flips. Horizontal flip off by default, available as a config flag
-- [ ] `boneage.train`: AdamW, cosine schedule with 1 warm-up epoch, L1 loss on the standardised target, AMP,
+- [x] `boneage.train`: AdamW, cosine schedule with 1 warm-up epoch, L1 loss on the standardised target, AMP,
       gradient clipping at 1.0, MAE in months on the internal fold every epoch, `last.pt` every epoch, `best.pt` on
       improvement, resume from `last.pt`, one row per epoch in `outputs/<run>/history.csv`
-- [ ] CPU smoke test: 2 epochs on 64 synthetic images with `resnet18` and `pretrained: false`, loss decreases
-- [ ] Configs `run1.yaml` to `run5.yaml` and `ablation_nosex.yaml`, `ablation_size256.yaml`
+- [x] CPU smoke test: 2 epochs on 64 synthetic images with `resnet18` and `pretrained: false`, loss decreases
+- [x] Configs `run1.yaml` to `run5.yaml` and `ablation_nosex.yaml`, `ablation_size256.yaml`. Runs 4, 5 and the
+      ablations use `convnext_tiny` until run 3 picks the backbone. `ablation_clahe.yaml` is an optional extra run
 
 Done when: the smoke test passes on CPU, and a resume after a forced stop continues from the right epoch.
 

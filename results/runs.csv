@@ -1,0 +1,2 @@
+run,backbone,size,epochs,best_mae,gpu_minutes,commit
+run0,mean age per sex,,0,32.495,0.0,79e8bef
