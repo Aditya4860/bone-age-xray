@@ -59,13 +59,14 @@ Done when: the split file is committed, the notebook runs top to bottom, and tes
 
 ## Phase 2: Preprocessing cache
 
-- [ ] `boneage.preprocess`: read grayscale, pad to a square with zeros, resize with `INTER_AREA` to 384 and 512,
+- [x] `boneage.preprocess`: read grayscale, pad to a square with zeros, resize with `INTER_AREA` to 384 and 512,
       write uint8 PNGs to `cache/<size>/<source>/<id>.png`, where source is `rsna_train` or `rsna_val`. Optional
       CLAHE flag, off by default
-- [ ] Unit test: a non-square synthetic image comes out square with its aspect ratio kept
-- [ ] `kaggle/prep/`: a CPU kernel that builds both caches from `kmader/rsna-bone-age` and the private validation
+- [x] Unit test: a non-square synthetic image comes out square with its aspect ratio kept
+- [x] `kaggle/prep/`: a CPU kernel that builds both caches from `kmader/rsna-bone-age` and the private validation
       dataset into `/kaggle/working`. Ask before pushing it
-- [ ] Training kernels attach the prep kernel's output through `kernel_sources`, so the cache is built once
+- [x] Training kernels attach the prep kernel's output through `kernel_sources`, so the cache is built once. Set in
+      `kaggle/train/kernel-metadata.json`; the first training run in Phase 3 will test it
 
 Done when: the prep kernel has finished, its output has 12,611 training files and 1,425 validation files per size,
 and a contact sheet of 16 cached images looks correct.

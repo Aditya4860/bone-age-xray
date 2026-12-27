@@ -112,6 +112,9 @@ grayscale PNG. It finds images by file name and never opens a label file.
 Both also write `manifest.csv`, with a hash of each image's pixels, and `contact_sheet.png`, with 16 training images.
 Locally they go to `outputs/prep_local/`.
 
+The Kaggle run of 27 December 2026 took 14 minutes on a CPU and saved 1.8 GB. It has 12,611 training and 1,425 validation
+images per size, and every training image matches the laptop's copy pixel for pixel.
+
 The Kaggle kernel saves four archives instead of 28,072 loose files, because users report that Kaggle drops saved files
 above 500 without an error. To rebuild the cache there:
 
