@@ -18,6 +18,7 @@ Errors are the average gap between the predicted and the true bone age, on 1,262
 | ResNet-50 on 384-pixel images | 6.6 months |
 | EfficientNet-B3 on 384-pixel images | 6.6 months |
 | ConvNeXt-Tiny on 384-pixel images | 6.4 months |
+| ConvNeXt-Tiny on 512-pixel images | 6.2 months |
 
 Other image sizes and settings are being compared. The goal is an average error under 6 months on the official test
 set, which has not been scored yet. Finished runs are recorded in
