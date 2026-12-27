@@ -2,3 +2,4 @@ run,backbone,size,epochs,best_mae,gpu_minutes,commit,gpu
 run0,mean age per sex,,0,32.495,0.0,79e8bef,
 run1,resnet50.a1_in1k,256,5,11.441,1.2,d961bb4,Tesla T4
 run2,resnet50.a1_in1k,384,20,6.593,80.7,ecc4f97,NVIDIA GeForce RTX 3050 A Laptop GPU
+run3_efficientnet_b3,efficientnet_b3.ra2_in1k,384,20,6.602,100.5,4f91c2e,NVIDIA GeForce RTX 3050 A Laptop GPU
