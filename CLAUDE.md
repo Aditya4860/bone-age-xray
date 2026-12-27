@@ -8,8 +8,9 @@ then tested externally on the USC Digital Hand Atlas by ethnic group. The work p
 
 - Never commit images, datasets, model weights or anything under `data/`, `cache/`, `outputs/` or `checkpoints/`.
 - Never read, print or copy `~/.kaggle/kaggle.json` or any Hugging Face token.
-- The official RSNA validation set (`data/rsna_val/`) is the final test set. No code may load it except
-  `boneage.evaluate` with the `--final` flag. Tune only on the internal split in `splits/train_val_split.csv`.
+- The official RSNA validation set (`data/rsna_val/`) is the final test set. Only `boneage.evaluate --final` may read
+  its labels. The resize step (`boneage.preprocess`) may read its images, but never its labels. Tune only on the
+  internal split in `splits/train_val_split.csv`.
 - Ask before every `kaggle kernels push`, every Hugging Face upload, and every `git push`. Each one uses quota or
   publishes something.
 - Run `pytest` and `ruff check .` before saying a task is done.
@@ -36,7 +37,7 @@ Pin exact versions in `requirements.txt` once Phase 0 installs them.
 boneage/
   config.py          dataclass config + YAML loader
   data.py            CSV loading, split creation, Dataset class
-  preprocess.py      pad to square, resize, cache to disk
+  preprocess.py      pad to square, resize, cache to disk, pack and unpack archives
   transforms.py      albumentations pipelines for train and eval
   model.py           BoneAgeNet: timm backbone + sex branch + head
   train.py           training loop, AMP, checkpoint and resume, CSV logging
@@ -44,8 +45,9 @@ boneage/
   external.py        Digital Hand Atlas loader and per-group evaluation
   gradcam.py         heatmap generation and gallery
   baseline.py        mean-age-per-sex baseline
-configs/             one YAML per run: run0.yaml ... run5.yaml, ablation_*.yaml
+configs/             data.yaml, prep*.yaml, and one YAML per run: run0.yaml ... run5.yaml, ablation_*.yaml
 kaggle/
+  pack.py            bundles the package into the one script a push uploads (bundle.py, not committed)
   prep/              kernel that builds the image cache
   train/             kernel that runs one config
 splits/              train_val_split.csv (ids only, safe to commit)
@@ -62,15 +64,17 @@ tests/               pytest, using synthetic images generated in the tests
 | RSNA training images + CSV | `data/rsna_train/` | `kmader/rsna-bone-age` |
 | RSNA official validation | `data/rsna_val/` | private dataset `<user>/rsna-bone-age-validation` |
 | Digital Hand Atlas | `data/dha/` | private dataset `<user>/digital-hand-atlas` |
-| Resized image cache | `cache/384/`, `cache/512/` | output of the `prep` kernel, attached as a kernel source |
+| Resized image cache | `cache/<size>/rsna_train/` | `rsna_train_<size>.tar` and `rsna_val_<size>.tar` from the `prep` kernel, attached as a kernel source |
 
-Paths come from the config, so the same code runs locally and on Kaggle (`/kaggle/input/...`).
+Paths come from the config, so the same code runs locally and on Kaggle. Kaggle mounts a dataset at
+`/kaggle/input/datasets/<owner>/<name>/` or, in older notebooks, `/kaggle/input/<name>/`; configs list both.
 
 ## Commands
 
 ```
 python -m boneage.data --make-split
 python -m boneage.preprocess --size 384 --size 512
+python kaggle/pack.py kaggle/prep
 python -m boneage.baseline
 python -m boneage.train --config configs/run1.yaml
 python -m boneage.evaluate --checkpoint checkpoints/run4/best.pt

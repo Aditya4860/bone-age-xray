@@ -1,0 +1,14 @@
+{
+  "id": "adityajain1503/boneage-train",
+  "title": "boneage-train",
+  "code_file": "bundle.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": ["kmader/rsna-bone-age"],
+  "competition_sources": [],
+  "kernel_sources": ["adityajain1503/boneage-prep"],
+  "model_sources": []
+}

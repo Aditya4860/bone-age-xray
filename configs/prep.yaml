@@ -1,0 +1,17 @@
+sources:
+  - name: rsna_train
+    roots:
+      - data/rsna_train/boneage-training-dataset
+    subdir: boneage-training-dataset
+    expected_count: 12611
+sizes: [384, 512]
+cache_dir: cache
+archive_dir: null
+report_dir: outputs/prep_local
+threads: 8
+clahe: false
+clahe_clip_limit: 2.0
+clahe_grid: 8
+contact_sheet_source: rsna_train
+contact_sheet_images: 16
+seed: 42

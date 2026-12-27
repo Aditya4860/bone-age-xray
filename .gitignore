@@ -24,6 +24,9 @@ checkpoints/
 !results/figures/*.png
 
 *.zip
+*.tar
 
 .env
 kaggle.json
+
+kaggle/*/bundle.py

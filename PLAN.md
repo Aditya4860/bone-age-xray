@@ -60,7 +60,8 @@ Done when: the split file is committed, the notebook runs top to bottom, and tes
 ## Phase 2: Preprocessing cache
 
 - [ ] `boneage.preprocess`: read grayscale, pad to a square with zeros, resize with `INTER_AREA` to 384 and 512,
-      write uint8 PNGs to `cache/<size>/<id>.png`. Optional CLAHE flag, off by default
+      write uint8 PNGs to `cache/<size>/<source>/<id>.png`, where source is `rsna_train` or `rsna_val`. Optional
+      CLAHE flag, off by default
 - [ ] Unit test: a non-square synthetic image comes out square with its aspect ratio kept
 - [ ] `kaggle/prep/`: a CPU kernel that builds both caches from `kmader/rsna-bone-age` and the private validation
       dataset into `/kaggle/working`. Ask before pushing it

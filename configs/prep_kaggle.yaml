@@ -1,0 +1,24 @@
+sources:
+  - name: rsna_train
+    roots:
+      - /kaggle/input/datasets/kmader/rsna-bone-age
+      - /kaggle/input/rsna-bone-age
+    subdir: boneage-training-dataset
+    expected_count: 12611
+  - name: rsna_val
+    roots:
+      - /kaggle/input/datasets/adityajain1503/rsna-bone-age-validation
+      - /kaggle/input/rsna-bone-age-validation
+    subdir: .
+    expected_count: 1425
+sizes: [384, 512]
+cache_dir: /tmp/cache
+archive_dir: /kaggle/working
+report_dir: /kaggle/working
+threads: 4
+clahe: false
+clahe_clip_limit: 2.0
+clahe_grid: 8
+contact_sheet_source: rsna_train
+contact_sheet_images: 16
+seed: 42

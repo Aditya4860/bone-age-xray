@@ -5,14 +5,14 @@ way. The steps below recreate them.
 
 Run the commands from the repo root with the virtual environment active. `<user>` is your Kaggle username.
 
-| Dataset | Used for | Contents | Local path | Kaggle path |
+| Dataset | Used for | Contents | Local path | Kaggle dataset |
 | --- | --- | --- | --- | --- |
-| RSNA training set | Training and the internal validation split | 12,611 PNGs and a CSV | `data/rsna_train/` | `/kaggle/input/rsna-bone-age/` |
-| RSNA validation set | Final test, scored once | 1,425 PNGs and a CSV | `data/rsna_val/` | `/kaggle/input/rsna-bone-age-validation/` |
-| Digital Hand Atlas | External test by ethnic group | Checked in Phase 5 | `data/dha/` | `/kaggle/input/digital-hand-atlas/` |
+| RSNA training set | Training and the internal validation split | 12,611 PNGs and a CSV | `data/rsna_train/` | `kmader/rsna-bone-age` |
+| RSNA validation set | Final test, scored once | 1,425 PNGs and a CSV | `data/rsna_val/` | `<user>/rsna-bone-age-validation`, private |
+| Digital Hand Atlas | External test by ethnic group | Checked in Phase 5 | `data/dha/` | `<user>/digital-hand-atlas`, private |
 
-The Kaggle paths follow the usual `/kaggle/input/<dataset>/` pattern. Kaggle's docs do not state the format, so list
-`/kaggle/input` in the first kernel run and set the config paths from what it shows.
+Inside a Kaggle notebook, a dataset is mounted at `/kaggle/input/datasets/<owner>/<name>/`. Older notebooks use
+`/kaggle/input/<name>/`. The Kaggle configs list both, and the code uses the one that exists.
 
 ## RSNA training set
 
@@ -34,8 +34,8 @@ The first command fetches only the labels (184 KB) and is a quick check that you
 
 ## RSNA validation set
 
-This is the final test set. Only `boneage.evaluate --final` may load it. All tuning uses the internal split in
-`splits/train_val_split.csv`.
+This is the final test set. Only `boneage.evaluate --final` may read its labels. The resize step reads its images but
+never its labels. All tuning uses the internal split in `splits/train_val_split.csv`.
 
 ### Download and unpack
 
@@ -99,6 +99,30 @@ For each subject the site lists ethnic group (`ASI` Asian, `BLK` African America
 age, date of birth, exam date, Tanner stage, height, weight, trunk height and two readings. It does not state the file
 format, the label units or the number of images. Phase 5 checks those before any loader is written.
 
+## Resized image cache
+
+`boneage.preprocess` pads each image to a square with black, resizes it to 384 and 512 pixels and saves it as an 8-bit
+grayscale PNG. It finds images by file name and never opens a label file.
+
+| Where | Command | Images | Output |
+| --- | --- | --- | --- |
+| Laptop | `python -m boneage.preprocess` | Training only | `cache/<size>/rsna_train/<id>.png` |
+| Kaggle | the `boneage-prep` kernel | Training and validation | `rsna_train_<size>.tar` and `rsna_val_<size>.tar` |
+
+Both also write `manifest.csv`, with a hash of each image's pixels, and `contact_sheet.png`, with 16 training images.
+Locally they go to `outputs/prep_local/`.
+
+The Kaggle kernel saves four archives instead of 28,072 loose files, because users report that Kaggle drops saved files
+above 500 without an error. To rebuild the cache there:
+
+```
+python kaggle/pack.py kaggle/prep
+kaggle kernels push -p kaggle/prep
+```
+
+The first command bundles the code into `kaggle/prep/bundle.py`, because a push uploads only one file. Before the first
+push, set your own username in `kaggle/prep/kernel-metadata.json` and `configs/prep_kaggle.yaml`. Keep the kernel private.
+
 ## Licence terms
 
 ### RSNA training and validation sets
@@ -116,8 +140,8 @@ Both follow the
 The Kaggle copy of the training set lists its licence as "Other (specified in description)", but the description gives no
 terms, so this project follows RSNA's.
 
-The resized images in `cache/384/` and `cache/512/` are made from this data, so the same terms apply. Keep the Kaggle
-kernel that builds them private, because its output includes the validation images.
+The resized images in `cache/` and in the prep kernel's archives are made from this data, so the same terms apply. Keep
+that kernel private, because its output includes the validation images.
 
 ### Digital Hand Atlas
 
