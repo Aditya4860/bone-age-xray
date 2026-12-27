@@ -111,8 +111,8 @@ Done when: the smoke test passes on CPU, and a resume after a forced stop contin
 
 Run one at a time. Before each push, state the config, the expected GPU hours and the quota left.
 
-On 27 December 2026 Kaggle's GPU queue was longer than an hour, so runs 2 onwards are trained on the laptop (RTX 3050,
-4 GB). `chunk_size` in each config splits a batch of 32 into pieces that fit.
+On 27 December 2026 Kaggle's GPU queue was longer than an hour, so runs are shared between Kaggle and the laptop (RTX
+3050, 4 GB). `chunk_size` in each config splits a batch of 32 into pieces that fit.
 
 | Run | Backbone | Size | Data | Question |
 | --- | --- | --- | --- | --- |
