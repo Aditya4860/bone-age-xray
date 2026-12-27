@@ -95,6 +95,9 @@ kaggle quota
 
 ## Kaggle workflow
 
+Phase 4 runs on the laptop while Kaggle's GPU queue is long: `python -m boneage.train --config configs/<run>.yaml`.
+It resumes from `last.pt` after an interruption. The steps below apply when a run goes to Kaggle.
+
 - GPU: two T4s, about 30 GPU hours a week, 12-hour sessions. Train on one GPU unless a run needs more.
 - `kaggle/train/kernel-metadata.json` sets `enable_gpu: true` and lists `dataset_sources` and `kernel_sources`.
   The title must match the slug in `id`.

@@ -4,3 +4,4 @@ backbone: resnet50.a1_in1k
 image_size: 384
 cache_size: 384
 learning_rate: 0.0003
+chunk_size: 16

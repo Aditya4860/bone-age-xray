@@ -154,6 +154,29 @@ def test_workers_do_not_repeat_each_other(workspace: Workspace) -> None:
     assert all(torch.equal(first, again) for first, again in zip(images, first_images(), strict=True))
 
 
+def test_chunks_give_the_same_training_as_whole_batches(workspace: Workspace) -> None:
+    run = replace(workspace.run, backbone="convnext_atto", dropout=0.0)
+    stats = TargetStats.load(workspace.machine.target_stats_json)
+    results = {}
+    for chunk_size in (None, 8, 2):
+        torch.manual_seed(42)
+        session = training.build_session(run, CPU, pretrained=False)
+        train_loader, _ = training.build_loaders(run, workspace.machine, stats, pin_memory=False)
+        training.reseed_epoch(train_loader, run, 1)
+        loss = training.train_one_epoch(session, train_loader, replace(run, chunk_size=chunk_size), 1)
+        weights = torch.cat([parameter.detach().flatten() for parameter in session.model.parameters()])
+        results[chunk_size] = (loss, weights)
+    assert results[8][0] == results[None][0]
+    assert torch.equal(results[8][1], results[None][1])
+    assert results[2][0] == pytest.approx(results[None][0], rel=1e-3)
+    torch.testing.assert_close(results[2][1], results[None][1], rtol=1e-3, atol=1e-4)
+
+
+def test_a_chunk_size_that_does_not_divide_the_batch_is_refused(workspace: Workspace) -> None:
+    with pytest.raises(ValueError, match="multiple of chunk_size"):
+        replace(workspace.run, chunk_size=3)
+
+
 def test_the_learning_rate_warms_up_then_falls() -> None:
     factors = [training.learning_rate_factor(step, 10, 100) for step in range(100)]
     assert factors[0] == pytest.approx(0.1)

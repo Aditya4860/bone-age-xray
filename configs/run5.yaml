@@ -3,4 +3,4 @@ name: run5
 backbone: convnext_tiny.in12k_ft_in1k
 image_size: 512
 cache_size: 512
-batch_size: 16
+chunk_size: 4

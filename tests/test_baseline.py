@@ -49,12 +49,12 @@ def test_recording_a_run_twice_replaces_its_row(tmp_path: Path) -> None:
     record_run(RunRecord("run0", "mean age per sex", None, 0, 33.5, 0.0, "abc1234"), runs_csv)
     record_run(RunRecord("run1", "resnet50", 256, 5, 20.0, 9.0, "abc1234"), runs_csv)
     record_run(RunRecord("run2", "resnet50", 384, 20, 9.0, 60.0, "0012345"), runs_csv)
-    record_run(RunRecord("run1", "resnet50", 256, 5, 18.25, 8.5, "def5678"), runs_csv)
+    record_run(RunRecord("run1", "resnet50", 256, 5, 18.25, 8.5, "def5678", "Tesla T4"), runs_csv)
     assert runs_csv.read_text(encoding="utf-8").splitlines() == [
-        "run,backbone,size,epochs,best_mae,gpu_minutes,commit",
-        "run0,mean age per sex,,0,33.5,0.0,abc1234",
-        "run1,resnet50,256,5,18.25,8.5,def5678",
-        "run2,resnet50,384,20,9.0,60.0,0012345",
+        "run,backbone,size,epochs,best_mae,gpu_minutes,commit,gpu",
+        "run0,mean age per sex,,0,33.5,0.0,abc1234,",
+        "run1,resnet50,256,5,18.25,8.5,def5678,Tesla T4",
+        "run2,resnet50,384,20,9.0,60.0,0012345,",
     ]
 
 

@@ -20,6 +20,7 @@ class RunRecord:
     best_mae: float
     gpu_minutes: float
     commit: str
+    gpu: str = ""
 
     def save(self, path: Path) -> None:
         path.write_text(json.dumps(asdict(self), indent=2) + "\n", encoding="utf-8", newline="\n")

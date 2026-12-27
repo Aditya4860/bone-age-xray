@@ -6,3 +6,4 @@ cache_size: 384
 clahe: true
 pixel_mean: 0.181
 pixel_std: 0.208
+chunk_size: 8

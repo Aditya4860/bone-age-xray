@@ -82,6 +82,8 @@ def load_prep_config(path: Path) -> PrepConfig:
 
 @dataclass(frozen=True)
 class RunConfig:
+    """Settings of one run. `chunk_size` splits each batch to fit a small GPU; None processes it whole."""
+
     name: str
     backbone: str
     pretrained: bool
@@ -106,6 +108,7 @@ class RunConfig:
     epochs: int
     warmup_epochs: int
     batch_size: int
+    chunk_size: int | None
     eval_batch_size: int
     learning_rate: float
     weight_decay: float
@@ -118,6 +121,8 @@ class RunConfig:
             raise ValueError(f"{self.name}: epochs must be greater than warmup_epochs")
         if self.image_size > self.cache_size:
             raise ValueError(f"{self.name}: image_size cannot be larger than cache_size")
+        if self.chunk_size is not None and self.batch_size % self.chunk_size != 0:
+            raise ValueError(f"{self.name}: batch_size must be a multiple of chunk_size")
 
 
 def load_run_config(path: Path) -> RunConfig:

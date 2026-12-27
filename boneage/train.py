@@ -113,6 +113,21 @@ def learning_rate_factor(step: int, warmup_steps: int, total_steps: int) -> floa
     return 0.5 * (1 + math.cos(math.pi * progress))
 
 
+def accumulate_gradients(
+    session: Session, image: torch.Tensor, male: torch.Tensor, target: torch.Tensor, chunk_size: int
+) -> float:
+    """Add up the gradients of the batch's mean L1 loss, one chunk at a time, and return that loss."""
+    total = 0.0
+    chunks = zip(image.split(chunk_size), male.split(chunk_size), target.split(chunk_size), strict=True)
+    for chunk_image, chunk_male, chunk_target in chunks:
+        with torch.autocast(session.device.type, enabled=session.amp):
+            prediction = session.model(chunk_image, chunk_male)
+        loss = nn.functional.l1_loss(prediction.float(), chunk_target, reduction="sum") / len(target)
+        session.scaler.scale(loss).backward()
+        total += loss.item()
+    return total
+
+
 def train_one_epoch(session: Session, loader: DataLoader, run: RunConfig, epoch: int) -> float:
     """Run one pass over the training images and return the mean L1 loss on the standardised target."""
     session.model.train()
@@ -122,18 +137,15 @@ def train_one_epoch(session: Session, loader: DataLoader, run: RunConfig, epoch:
         image, male, target = (tensor.to(session.device, non_blocking=True) for tensor in batch)
         for group in session.optimizer.param_groups:
             group["lr"] = run.learning_rate * learning_rate_factor(step, run.warmup_epochs * steps, run.epochs * steps)
-        with torch.autocast(session.device.type, enabled=session.amp):
-            prediction = session.model(image, male)
-        loss = nn.functional.l1_loss(prediction.float(), target)
-        if not torch.isfinite(loss):
-            raise FloatingPointError(f"{run.name}: the loss is {loss.item()} at epoch {epoch}")
         session.optimizer.zero_grad(set_to_none=True)
-        session.scaler.scale(loss).backward()
+        loss = accumulate_gradients(session, image, male, target, run.chunk_size or run.batch_size)
+        if not math.isfinite(loss):
+            raise FloatingPointError(f"{run.name}: the loss is {loss} at epoch {epoch}")
         session.scaler.unscale_(session.optimizer)
         nn.utils.clip_grad_norm_(session.model.parameters(), run.grad_clip)
         session.scaler.step(session.optimizer)
         session.scaler.update()
-        total_loss += loss.item()
+        total_loss += loss
     return total_loss / steps
 
 
@@ -209,6 +221,7 @@ def summarise(run: RunConfig, history: list[dict[str, float]], device: torch.dev
         best_mae=round(min(row["val_mae"] for row in history), DECIMALS),
         gpu_minutes=round(minutes, 1) if device.type == "cuda" else 0.0,
         commit=current_commit(),
+        gpu=torch.cuda.get_device_name(device) if device.type == "cuda" else "",
     )
 
 
