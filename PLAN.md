@@ -136,9 +136,11 @@ locked on 29 December before the official set was scored, is run 4 averaged over
 
 - [x] Run 5: the chosen setup with 2 or 3 seeds; ensemble by averaging; test-time augmentation over the original
       plus 4 light shift and scale copies
-- [ ] `boneage.evaluate --final`, run once on the official validation set, writes `results/final_metrics.json`:
-      overall MAE, MAE by sex, MAE by age band (0-5, 5-10, 10-15, 15+ years), and the baseline's MAE on the same set
-- [ ] Figures: predicted vs true scatter, bias plot (error against true age, with a smoothed trend line), MAE by
+- [x] `boneage.evaluate --final`, run once on the official validation set, writes `results/final_metrics.json`:
+      overall MAE, MAE by sex, MAE by age band (0-5, 5-10, 10-15, 15+ years), and the baseline's MAE on the same set.
+      Scored at 03:23 IST on 29 December 2026 from commit 28fe2ce: 6.14 months (95% range 5.85 to 6.43), baseline
+      32.72. This misses the target of under 6.0. Do not score it again or change the model because of it
+- [x] Figures: predicted vs true scatter, bias plot (error against true age, with a smoothed trend line), MAE by
       age band bar chart
 - [x] `boneage.gradcam`: heatmaps for 12 good and 12 worst cases on the internal fold, plus a check of how much
       heat falls outside the hand. Saved figures are for the README only if the data licence allows it
