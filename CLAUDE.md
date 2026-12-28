@@ -47,6 +47,7 @@ boneage/
   figures.py         scatter, bias and age band figures, and the shared chart style
   external.py        Digital Hand Atlas loader and per-group evaluation
   gradcam.py         heatmap galleries, and how much heat falls outside the hand
+  markers.py         how much predictions change when the letter markers beside the hand are erased
   baseline.py        mean-age-per-sex baseline
   runlog.py          adds a finished run's row to results/runs.csv
   report.py          learning curve, breakdown, comparison and worst cases of a finished run
@@ -58,7 +59,8 @@ kaggle/
   prep/              kernel that builds the image cache
   train/             kernel that trains one or more configs
 splits/              train_val_split.csv (ids only, safe to commit)
-results/             runs.csv, final_metrics.json, figures/*.png (no patient images)
+results/             runs.csv, final_metrics.json, gradcam_summary.json, marker_summary.json, figures/*.png
+                     (no patient images)
 app/                 Gradio demo (app.py, requirements.txt)
 notebooks/           01_explore.ipynb
 tests/               pytest, using synthetic images generated in the tests
@@ -87,8 +89,9 @@ python -m boneage.train --config configs/run1.yaml
 python -m boneage.runlog outputs/run1/summary.json
 python -m boneage.report run2 --against run1
 python -m boneage.evaluate --checkpoint checkpoints/run4/best.pt
-python -m boneage.evaluate --averages
+python -m boneage.evaluate --averages --members run4 run5_seed43 run5_seed44
 python -m boneage.gradcam --checkpoint checkpoints/run4/best.pt
+python -m boneage.markers --checkpoint checkpoints/run4/best.pt
 python -m boneage.preprocess --config configs/prep_val.yaml
 python -m boneage.evaluate --final
 python -m boneage.figures outputs/final/scored_predictions.csv

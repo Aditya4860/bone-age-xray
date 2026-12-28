@@ -1,0 +1,24 @@
+{
+  "run": "run4",
+  "images": 1074,
+  "left_out": 188,
+  "prediction_moves_without_markers": {
+    "mean": 0.943,
+    "95_percent_below": 3.229,
+    "largest": 7.675
+  },
+  "prediction_moves_without_empty_film": {
+    "mean": 0.032,
+    "95_percent_below": 0.111,
+    "largest": 2.049
+  },
+  "mae": {
+    "original": 6.191,
+    "without_markers": 6.281
+  },
+  "mae_change": {
+    "difference": 0.089,
+    "low": 0.007,
+    "high": 0.172
+  }
+}

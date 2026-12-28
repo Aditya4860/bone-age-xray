@@ -129,7 +129,8 @@ On 27 December 2026 Kaggle's GPU queue was longer than an hour, so runs are shar
 
 Done when: every row above is in `results/runs.csv`, and the user has picked the final setup.
 
-Chosen on 28 December 2026: run 4's setup (`convnext_tiny`, 512 pixels, with sex, no contrast boost).
+Chosen on 28 December 2026: run 4's setup (`convnext_tiny`, 512 pixels, with sex, no contrast boost). The final model,
+locked on 29 December before the official set was scored, is run 4 averaged over five views of each image.
 
 ## Phase 5: Final model and evaluation
 
@@ -139,7 +140,7 @@ Chosen on 28 December 2026: run 4's setup (`convnext_tiny`, 512 pixels, with sex
       overall MAE, MAE by sex, MAE by age band (0-5, 5-10, 10-15, 15+ years), and the baseline's MAE on the same set
 - [ ] Figures: predicted vs true scatter, bias plot (error against true age, with a smoothed trend line), MAE by
       age band bar chart
-- [ ] `boneage.gradcam`: heatmaps for 12 good and 12 worst cases on the internal fold, plus a check of how much
+- [x] `boneage.gradcam`: heatmaps for 12 good and 12 worst cases on the internal fold, plus a check of how much
       heat falls outside the hand. Saved figures are for the README only if the data licence allows it
 - [ ] `boneage.external`: inspect the Digital Hand Atlas files first and report their format, label units
       (years or months) and fields to the user before writing the loader. Truth = mean of the two readings, in

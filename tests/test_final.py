@@ -245,11 +245,38 @@ def test_the_commands_run_from_start_to_finish(trained: Workspace, final: FinalC
     assert "already scored" in runs[2].stderr
 
 
-def test_the_real_final_config_averages_one_setup_with_different_seeds() -> None:
-    config = load_final_config(REPO / "configs" / "final.yaml")
-    runs = [asdict(load_run_config(REPO / "configs" / f"{member}.yaml")) for member in config.members]
-    assert len({run.pop("seed") for run in runs}) == len({run.pop("name") for run in runs}) == len(runs) == 3
+def test_the_runs_to_compare_can_be_chosen_but_not_for_the_final_score(
+    trained: Workspace, final: FinalConfig, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    alone = replace(final, members=MEMBERS[:1])
+    compared: list[tuple[str, ...]] = []
+    monkeypatch.setattr(evaluate, "load_final_config", lambda _: alone)
+    monkeypatch.setattr(
+        evaluate, "score_averages", lambda config, *_: compared.append(config.members) or pd.DataFrame()
+    )
+    forbid(monkeypatch, "score_official")
+    command = ["evaluate", "--machine", str(trained.machine_yaml), "--device", "cpu"]
+    for chosen in ([], ["--members", *MEMBERS]):
+        monkeypatch.setattr(sys, "argv", [*command, "--averages", *chosen])
+        evaluate.main()
+    assert compared == [MEMBERS[:1], MEMBERS]
+    monkeypatch.setattr(sys, "argv", [*command, "--final", "--members", *MEMBERS])
+    with pytest.raises(SystemExit):
+        evaluate.main()
+    assert "--averages" in capsys.readouterr().err
+
+
+def test_the_seed_runs_repeat_run_4_with_other_seeds() -> None:
+    names = ("run4", "run5_seed43", "run5_seed44")
+    runs = [asdict(load_run_config(REPO / "configs" / f"{name}.yaml")) for name in names]
+    assert len({run.pop("seed") for run in runs}) == len({run.pop("name") for run in runs}) == len(runs)
     assert all(run == runs[0] for run in runs)
+
+
+def test_the_real_final_model_is_run_4_with_five_views() -> None:
+    config = load_final_config(REPO / "configs" / "final.yaml")
+    assert config.frozen
+    assert config.members == ("run4",)
     assert len(config.views) == 5
     reference = load_run_config(REPO / "configs" / f"{config.members[0]}.yaml")
     for view in config.views:

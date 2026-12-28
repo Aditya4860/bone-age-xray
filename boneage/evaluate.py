@@ -3,7 +3,7 @@ import hashlib
 import json
 import math
 import os
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -244,15 +244,22 @@ def main() -> None:
     task.add_argument("--checkpoint", type=Path, help="score one model on the internal validation fold")
     task.add_argument("--averages", action="store_true", help="compare ways of averaging on the internal fold")
     task.add_argument("--final", action="store_true", help="score the final model on the official set, once")
+    parser.add_argument(
+        "--members", nargs="+", help="with --averages, the runs to compare instead of the final model's"
+    )
     parser.add_argument("--final-config", type=Path, default=DEFAULT_FINAL)
     parser.add_argument("--machine", type=Path, default=DEFAULT_MACHINE)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     arguments = parser.parse_args()
+    if arguments.members and not arguments.averages:
+        parser.error("--members only works with --averages")
     machine, device = load_machine_config(arguments.machine), torch.device(arguments.device)
     if arguments.checkpoint:
         print(error_table(predict_internal_fold(arguments.checkpoint, machine, device)).round(2).to_string())
     elif arguments.averages:
-        table = score_averages(load_final_config(arguments.final_config), machine, device)
+        config = load_final_config(arguments.final_config)
+        config = replace(config, members=tuple(arguments.members or config.members))
+        table = score_averages(config, machine, device)
         print(table.round(2).to_string(na_rep=""))
     else:
         print_official(score_official(load_final_config(arguments.final_config), machine, device))

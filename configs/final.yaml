@@ -1,8 +1,6 @@
-frozen: false
+frozen: true
 members:
   - run4
-  - run5_seed43
-  - run5_seed44
 views:
   - {shift_x: 0.0, shift_y: 0.0, scale: 1.0}
   - {shift_x: 0.03, shift_y: 0.0, scale: 1.0}

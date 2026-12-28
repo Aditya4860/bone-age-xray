@@ -1,0 +1,24 @@
+{
+  "run": "run4",
+  "good": {
+    "images": 11,
+    "without_clear_outline": 1,
+    "heat_outside": 0.274,
+    "strong_heat_outside": 0.004,
+    "area_outside": 0.667
+  },
+  "worst": {
+    "images": 12,
+    "without_clear_outline": 0,
+    "heat_outside": 0.305,
+    "strong_heat_outside": 0.063,
+    "area_outside": 0.674
+  },
+  "random": {
+    "images": 194,
+    "without_clear_outline": 6,
+    "heat_outside": 0.261,
+    "strong_heat_outside": 0.039,
+    "area_outside": 0.639
+  }
+}
