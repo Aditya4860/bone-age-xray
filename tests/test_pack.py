@@ -10,10 +10,13 @@ import cv2
 import numpy as np
 import pandas as pd
 import pytest
+import torch
 import yaml
 from conftest import IMAGE_SIZE, Workspace, write_yaml
 
+from boneage.config import MachineConfig, RunConfig
 from boneage.preprocess import pack_folder
+from boneage.runlog import RunRecord
 
 REPO = Path(__file__).parents[1]
 LAYOUTS = {"with_owner": "input/datasets", "short": "input"}
@@ -21,12 +24,21 @@ PREP_FOLDERS = {"with_owner": "input/notebooks/adityajain1503/boneage-prep", "sh
 IMAGES_PER_FOLDER = 3
 
 
-@pytest.fixture(scope="module")
-def pack() -> ModuleType:
-    spec = importlib.util.spec_from_file_location("pack", REPO / "kaggle" / "pack.py")
+def load_script(path: Path) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(path.stem, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+@pytest.fixture(scope="module")
+def pack() -> ModuleType:
+    return load_script(REPO / "kaggle" / "pack.py")
+
+
+@pytest.fixture(scope="module")
+def train_job() -> ModuleType:
+    return load_script(REPO / "kaggle" / "train" / "main.py")
 
 
 def fake_kaggle(root: Path, layout: str) -> Path:
@@ -104,43 +116,81 @@ def fake_training_kaggle(workspace: Workspace, layout: str) -> Path:
     return write_yaml(root / "machine_kaggle.yaml", values)
 
 
-def test_train_bundle_runs_on_its_own_and_never_opens_the_validation_images(
+def test_train_bundle_runs_twice_alike_and_never_opens_the_validation_images(
     pack: ModuleType, make_workspace: Callable[[str], Workspace], tmp_path: Path
 ) -> None:
     bundle = tmp_path / "bundle.py"
-    text = pack.build_bundle(REPO / "kaggle" / "train", "abc1234", "configs/run1.yaml")
+    text = pack.build_bundle(REPO / "kaggle" / "train", "abc1234", ["configs/run1.yaml"])
     bundle.write_text(text, encoding="utf-8")
     runs = {}
     for layout in LAYOUTS:
         workspace = make_workspace(layout)
         machine = fake_training_kaggle(workspace, layout)
+        values = yaml.safe_load(workspace.run_yaml.read_text(encoding="utf-8"))
+        again = write_yaml(workspace.root / "again.yaml", values | {"name": "again"})
         command = [sys.executable, "-I", str(bundle), "--device", "cpu"]
-        command += ["--config", str(workspace.run_yaml), "--machine", str(machine)]
+        command += ["--config", str(workspace.run_yaml), str(again), "--machine", str(machine)]
         runs[layout] = subprocess.Popen(
             command, cwd=tmp_path, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
         )
     for layout, process in runs.items():
         output, _ = process.communicate(timeout=180)
         assert process.returncode == 0, output
+        assert "2 of 2 runs finished" in output
         root = tmp_path / layout
-        assert {path.name for path in (root / "working/checkpoints/smoke").iterdir()} == {"best.pt", "last.pt"}
-        assert {path.name for path in (root / "working/outputs/smoke").iterdir()} == {
-            "history.csv",
-            "summary.json",
-            "val_predictions.csv",
-        }
-        summary = json.loads((root / "working/outputs/smoke/summary.json").read_text(encoding="utf-8"))
-        assert summary["commit"] == "abc1234"
+        for name in ("smoke", "again"):
+            assert {path.name for path in (root / "working/checkpoints" / name).iterdir()} == {"best.pt", "last.pt"}
+            results = root / "working/outputs" / name
+            assert {path.name for path in results.iterdir()} == {"history.csv", "summary.json", "val_predictions.csv"}
+            summary = json.loads((results / "summary.json").read_text(encoding="utf-8"))
+            assert (summary["run"], summary["commit"]) == (name, "abc1234")
+        first, second = (root / "working/outputs" / name / "val_predictions.csv" for name in ("smoke", "again"))
+        assert first.read_bytes() == second.read_bytes()
         assert [path.name for path in (root / "tmp/cache" / str(IMAGE_SIZE)).iterdir()] == ["rsna_train"]
 
 
-def test_the_train_bundle_carries_its_run_and_the_split(pack: ModuleType) -> None:
-    text = pack.build_bundle(REPO / "kaggle" / "train", "abc1234", "configs/run4.yaml")
-    assert "RUN_CONFIG = 'configs/run4.yaml'" in text
+@pytest.mark.parametrize("broken", [["first"], ["first", "second", "third"]])
+def test_a_failed_run_does_not_stop_the_others(
+    train_job: ModuleType,
+    workspace: Workspace,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    broken: list[str],
+) -> None:
+    values = yaml.safe_load(workspace.run_yaml.read_text(encoding="utf-8"))
+    names = ["first", "second", "third"]
+    configs = [str(write_yaml(workspace.root / f"{name}.yaml", values | {"name": name})) for name in names]
+    started = []
+
+    def fake_train(run: RunConfig, _: MachineConfig, __: torch.device) -> RunRecord:
+        started.append(run.name)
+        if run.name in broken:
+            raise RuntimeError(f"{run.name} broke")
+        return RunRecord(run.name, run.backbone, run.image_size, run.epochs, 6.5, 60.0, "abc1234")
+
+    monkeypatch.chdir(workspace.root)
+    monkeypatch.setattr(train_job, "train", fake_train)
+    monkeypatch.setenv("BONEAGE_COMMIT", "abc1234")
+    monkeypatch.setenv("BONEAGE_RUN_CONFIGS", json.dumps(configs))
+    monkeypatch.setattr(sys, "argv", ["main.py", "--machine", str(workspace.machine_yaml), "--device", "cpu"])
+    if broken == names:
+        with pytest.raises(SystemExit):
+            train_job.main()
+    else:
+        train_job.main()
+    printed = capsys.readouterr()
+    assert started == names
+    assert f"{3 - len(broken)} of 3 runs finished, FAILED: {', '.join(broken)}" in printed.out
+    assert "first broke" in printed.err
+
+
+def test_the_train_bundle_carries_its_runs_and_the_split(pack: ModuleType) -> None:
+    text = pack.build_bundle(REPO / "kaggle" / "train", "abc1234", ["configs/run4.yaml", "configs/run5.yaml"])
+    assert "RUN_CONFIGS = ['configs/run4.yaml', 'configs/run5.yaml']" in text
     for name in ("splits/train_val_split.csv", "results/target_stats.json", "configs/run_base.yaml"):
         assert name in text
     with pytest.raises(FileNotFoundError, match="run9"):
-        pack.build_bundle(REPO / "kaggle" / "train", "abc1234", "configs/run9.yaml")
+        pack.build_bundle(REPO / "kaggle" / "train", "abc1234", ["configs/run4.yaml", "configs/run9.yaml"])
 
 
 def test_packing_the_train_kernel_needs_a_run(pack: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:

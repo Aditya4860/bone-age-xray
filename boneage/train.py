@@ -1,4 +1,5 @@
 import argparse
+import gc
 import math
 import os
 import random
@@ -261,6 +262,14 @@ def release_unused_memory(device: torch.device) -> None:
         torch.cuda.empty_cache()
 
 
+def reset_gpu_memory(device: torch.device) -> None:
+    """Free what an earlier run in this process left behind and restart the peak memory count."""
+    if device.type == "cuda":
+        gc.collect()
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats(device)
+
+
 def run_epoch(
     session: Session, train_loader: DataLoader, val_loader: DataLoader, run: RunConfig, stats: TargetStats, epoch: int
 ) -> tuple[dict[str, float], np.ndarray]:
@@ -299,6 +308,7 @@ def train(run: RunConfig, machine: MachineConfig, device: torch.device) -> RunRe
     last_path = checkpoint_dir / LAST_NAME
     resuming = last_path.exists()
     torch.backends.cudnn.benchmark = device.type == "cuda"
+    reset_gpu_memory(device)
     seed_everything(run.seed)
 
     stats = TargetStats.load(machine.target_stats_json)

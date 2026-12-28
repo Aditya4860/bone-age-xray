@@ -52,7 +52,7 @@ configs/             data.yaml, prep*.yaml, machine_*.yaml (folders and workers)
 kaggle/
   pack.py            bundles the package into the one script a push uploads (bundle.py, not committed)
   prep/              kernel that builds the image cache
-  train/             kernel that runs one config
+  train/             kernel that trains one or more configs
 splits/              train_val_split.csv (ids only, safe to commit)
 results/             runs.csv, final_metrics.json, figures/*.png (no patient images)
 app/                 Gradio demo (app.py, requirements.txt)
@@ -101,11 +101,11 @@ It resumes from `last.pt` after an interruption. The steps below apply when a ru
 - GPU: two T4s, about 30 GPU hours a week, 12-hour sessions. Train on one GPU unless a run needs more.
 - `kaggle/train/kernel-metadata.json` sets `enable_gpu: true` and lists `dataset_sources` and `kernel_sources`.
   The title must match the slug in `id`.
-- `kaggle/pack.py` bundles the package, the split and one chosen config into the script that is pushed. Commit first,
-  so the run records a clean commit.
+- `kaggle/pack.py` bundles the package, the split and the chosen configs into the script that is pushed. Commit first,
+  so the run records a clean commit. `--config` takes several files, which one job then trains in order.
 - Every epoch saves `last.pt` and, when validation MAE improves, `best.pt` to `/kaggle/working/checkpoints/<run>/`.
-  Training resumes from `last.pt` if it exists. A new push starts with an empty `/kaggle/working`, so each run has to
-  fit in one session.
+  Training resumes from `last.pt` if it exists. A new push starts with an empty `/kaggle/working`, so all runs of
+  a push have to fit in one session.
 - After a run: download outputs into the repo root, which fills `checkpoints/<run>/` and `outputs/<run>/`. Do this
   before the next push. Then append the row to `results/runs.csv` with `boneage.runlog`, run `boneage.report`,
   report the MAE to the user, and propose the next run.
