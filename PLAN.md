@@ -129,6 +129,8 @@ On 27 December 2026 Kaggle's GPU queue was longer than an hour, so runs are shar
 
 Done when: every row above is in `results/runs.csv`, and the user has picked the final setup.
 
+Chosen on 28 December 2026: run 4's setup (`convnext_tiny`, 512 pixels, with sex, no contrast boost).
+
 ## Phase 5: Final model and evaluation
 
 - [ ] Run 5: the chosen setup with 2 or 3 seeds; ensemble by averaging; test-time augmentation over the original
