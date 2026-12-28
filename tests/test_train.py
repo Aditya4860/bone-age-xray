@@ -39,6 +39,19 @@ def read_history(workspace: Workspace) -> pd.DataFrame:
     return pd.read_csv(workspace.root / "outputs" / "smoke" / "history.csv")
 
 
+def wait_until_readable(path: Path, seconds: float = 10) -> None:
+    """Windows can keep a killed process's files locked for a moment."""
+    deadline = time.monotonic() + seconds
+    while True:
+        try:
+            path.open("rb").close()
+            return
+        except PermissionError:
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(0.05)
+
+
 def test_smoke_two_epochs_on_cpu(workspace: Workspace) -> None:
     record = training.train(workspace.run, workspace.machine, CPU)
     history = read_history(workspace)
@@ -105,6 +118,7 @@ def test_a_killed_process_continues_from_the_right_epoch(workspace: Workspace) -
         time.sleep(0.01)
     process.kill()
     process.wait()
+    wait_until_readable(last_path)
     finished = len(torch.load(last_path, weights_only=True)["history"])
     assert 1 <= finished < epochs
 
