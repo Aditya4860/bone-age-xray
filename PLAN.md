@@ -133,7 +133,7 @@ Chosen on 28 December 2026: run 4's setup (`convnext_tiny`, 512 pixels, with sex
 
 ## Phase 5: Final model and evaluation
 
-- [ ] Run 5: the chosen setup with 2 or 3 seeds; ensemble by averaging; test-time augmentation over the original
+- [x] Run 5: the chosen setup with 2 or 3 seeds; ensemble by averaging; test-time augmentation over the original
       plus 4 light shift and scale copies
 - [ ] `boneage.evaluate --final`, run once on the official validation set, writes `results/final_metrics.json`:
       overall MAE, MAE by sex, MAE by age band (0-5, 5-10, 10-15, 15+ years), and the baseline's MAE on the same set

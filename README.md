@@ -26,9 +26,13 @@ Errors are the average gap between the predicted and the true bone age, on 1,262
 - **Larger images help.** 512 pixels beats 384 by 0.18 months (95% range 0.02 to 0.35).
 - **The child's sex matters.** Leaving it out adds 1.23 months of error (95% range 0.95 to 1.50).
 - **Boosting contrast made no measurable difference,** even on the faintest X-rays.
+- **Luck in training is small.** The 512-pixel setup was trained three times from different random starts and gave 6.19,
+  6.22 and 6.25 months. The other setups were trained once, so small gaps between them could still be luck.
+- **Averaging helps a little.** Predicting five slightly moved copies of each image with one model and averaging them
+  gives 6.11 months. Averaging all three models as well gives 6.07, too close to 6.11 to call it better.
 
-Each setup was trained once, so small gaps could still be luck. The goal is an average error under 6 months on the
-official test set, which has not been scored yet. Every run is recorded in [results/runs.csv](results/runs.csv).
+The goal is an average error under 6 months on the official test set, which has not been scored yet. Every run is recorded
+in [results/runs.csv](results/runs.csv).
 
 ## How it works
 

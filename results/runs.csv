@@ -8,3 +8,5 @@ run4,convnext_tiny.in12k_ft_in1k,512,20,6.188,109.3,8183e1a,Tesla T4
 ablation_nosex,convnext_tiny.in12k_ft_in1k,384,20,7.599,55.8,379e9ed,Tesla T4
 ablation_clahe,convnext_tiny.in12k_ft_in1k,384,20,6.376,55.4,379e9ed,Tesla T4
 ablation_size256,convnext_tiny.in12k_ft_in1k,256,20,6.535,27.7,379e9ed,Tesla T4
+run5_seed43,convnext_tiny.in12k_ft_in1k,512,20,6.218,102.5,9bc2d97,Tesla T4
+run5_seed44,convnext_tiny.in12k_ft_in1k,512,20,6.253,101.7,9bc2d97,Tesla T4
