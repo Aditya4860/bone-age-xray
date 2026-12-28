@@ -13,7 +13,7 @@ select = ["E", "F", "I", "UP", "B", "NPY", "ANN"]
 [tool.ruff.lint.per-file-ignores]
 "notebooks/*.ipynb" = ["E402"]
 "boneage/train.py" = ["NPY002"]
-"boneage/report.py" = ["E402"]
+"boneage/figures.py" = ["E402"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

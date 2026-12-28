@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import torch
 from torch import nn
-from torch.utils.data import DataLoader, get_worker_info
+from torch.utils.data import DataLoader, Dataset, get_worker_info
 
 from boneage.config import MachineConfig, RunConfig, load_machine_config, load_run_config
 from boneage.data import TRAIN_FOLD, VAL_FOLD, BoneAgeDataset, TargetStats, load_labels, select_fold
@@ -57,11 +57,15 @@ def seed_worker(_: int) -> None:
     get_worker_info().dataset.transform.set_random_seed(seed)
 
 
-def load_fold_labels(run: RunConfig, machine: MachineConfig) -> tuple[pd.DataFrame, pd.DataFrame]:
+def load_labels_and_split(machine: MachineConfig) -> tuple[pd.DataFrame, pd.DataFrame]:
     csv_path = next((path for path in machine.train_csv if path.is_file()), None)
     if csv_path is None:
         raise FileNotFoundError(f"None of these label files exist: {[str(path) for path in machine.train_csv]}")
-    labels, split = load_labels(csv_path), pd.read_csv(machine.split_csv)
+    return load_labels(csv_path), pd.read_csv(machine.split_csv)
+
+
+def load_fold_labels(run: RunConfig, machine: MachineConfig) -> tuple[pd.DataFrame, pd.DataFrame]:
+    labels, split = load_labels_and_split(machine)
     train_labels = select_fold(labels, split, TRAIN_FOLD)
     if run.train_limit is not None:
         train_labels = train_labels.sample(run.train_limit, random_state=run.seed).reset_index(drop=True)
@@ -88,13 +92,13 @@ def make_train_loader(dataset: BoneAgeDataset, run: RunConfig, workers: int, pin
     )
 
 
-def make_eval_loader(dataset: BoneAgeDataset, run: RunConfig, workers: int, pin_memory: bool) -> DataLoader:
+def make_eval_loader(dataset: Dataset, run: RunConfig, machine: MachineConfig, pin_memory: bool) -> DataLoader:
     return DataLoader(
         dataset,
-        batch_size=run.eval_batch_size,
-        num_workers=workers,
+        batch_size=min(run.eval_batch_size, machine.eval_batch_limit or run.eval_batch_size),
+        num_workers=machine.workers,
         pin_memory=pin_memory,
-        persistent_workers=workers > 0,
+        persistent_workers=machine.workers > 0,
     )
 
 
@@ -240,7 +244,7 @@ def build_loaders(
     val_data = BoneAgeDataset(val_labels, image_dir, stats, eval_transform(run))
     return (
         make_train_loader(train_data, run, machine.workers, pin_memory),
-        make_eval_loader(val_data, run, machine.workers, pin_memory),
+        make_eval_loader(val_data, run, machine, pin_memory),
     )
 
 
@@ -254,6 +258,14 @@ def build_session(run: RunConfig, device: torch.device, pretrained: bool) -> Ses
         device=device,
         amp=amp,
     )
+
+
+def load_checkpoint(path: Path, device: torch.device) -> tuple[Session, RunConfig, TargetStats]:
+    state = torch.load(path, map_location=device, weights_only=True)
+    run = RunConfig(**state["run"])
+    session = build_session(run, device, pretrained=False)
+    session.model.load_state_dict(state["model"])
+    return session, run, TargetStats(**state["target_stats"])
 
 
 def release_unused_memory(device: torch.device) -> None:

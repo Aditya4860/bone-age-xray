@@ -1,7 +1,7 @@
 import albumentations as A
 import cv2
 
-from boneage.config import RunConfig
+from boneage.config import RunConfig, View
 
 
 def prepare_steps(config: RunConfig) -> list[A.BasicTransform]:
@@ -45,3 +45,18 @@ def train_transform(config: RunConfig) -> A.Compose:
 
 def eval_transform(config: RunConfig) -> A.Compose:
     return A.Compose([*prepare_steps(config), normalise_step(config)])
+
+
+def view_transform(config: RunConfig, view: View) -> A.Compose:
+    """The evaluation pipeline for one fixed view. The original view gives exactly what `eval_transform` gives."""
+    if view == View():
+        return eval_transform(config)
+    move = A.Affine(
+        translate_percent={"x": (view.shift_x, view.shift_x), "y": (view.shift_y, view.shift_y)},
+        scale=(view.scale, view.scale),
+        keep_ratio=True,
+        rotate=(0, 0),
+        fill=0,
+        p=1.0,
+    )
+    return A.Compose([*prepare_steps(config), move, normalise_step(config)])

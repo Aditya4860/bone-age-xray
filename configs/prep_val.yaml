@@ -1,0 +1,17 @@
+sources:
+  - name: rsna_val
+    roots:
+      - data/rsna_val
+    subdir: .
+    expected_count: 1425
+sizes: [384, 512]
+cache_dir: cache
+archive_dir: null
+report_dir: outputs/prep_val
+threads: 8
+clahe: false
+clahe_clip_limit: 2.0
+clahe_grid: 8
+contact_sheet_source: rsna_val
+contact_sheet_images: 16
+seed: 42

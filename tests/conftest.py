@@ -85,6 +85,7 @@ def build_workspace(root: Path) -> Workspace:
             "checkpoint_dir": (root / "checkpoints").as_posix(),
             "output_dir": (root / "outputs").as_posix(),
             "workers": 0,
+            "eval_batch_limit": None,
         },
     )
     return Workspace(root, run_yaml, machine_yaml)

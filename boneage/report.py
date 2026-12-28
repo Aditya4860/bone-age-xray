@@ -2,27 +2,22 @@ import argparse
 from pathlib import Path
 
 import cv2
-import matplotlib
-
-matplotlib.use("Agg")
-
 import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.figure import Figure
+from matplotlib.ticker import MaxNLocator
 
 from boneage.config import load_machine_config
 from boneage.evaluate import compare_runs, error_table, worst_cases
+from boneage.figures import BLUE, FIGURE_DIR, FIGURE_DPI, INK, ORANGE, style_axis
 from boneage.preprocess import cached_folder, make_contact_sheet
 from boneage.train import DEFAULT_MACHINE, HISTORY_NAME, IMAGE_SOURCE, PREDICTIONS_NAME
 
-FIGURE_DIR = Path("results/figures")
 SHEET_NAME = "worst_cases.png"
 SHEET_IMAGES = 16
 SHEET_SOURCE_SIZE = 384
 MAE_TOLERANCE = 0.01
 MAX_EPOCH_TICKS = 10
-BLUE, ORANGE = "#257de0", "#f47230"
-INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 
 
 def load_predictions(run_dir: Path) -> pd.DataFrame:
@@ -43,16 +38,9 @@ def plot_learning_curve(history: pd.DataFrame, run: str) -> Figure:
     best = history.loc[history["val_mae"].idxmin()]
     axis.plot(best["epoch"], best["val_mae"], "o", color=ORANGE, markersize=8, markeredgecolor="white")
     title = f"{run}: best validation error {best['val_mae']:.2f} months, at epoch {best['epoch']:.0f}"
-    axis.set_title(title, loc="left", color=INK)
-    axis.set_xlabel("Epoch", color=MUTED)
-    axis.set_ylabel("Mean absolute error (months)", color=MUTED)
+    style_axis(axis, title, "Epoch", "Mean absolute error (months)")
     axis.set_ylim(bottom=0)
-    axis.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(MAX_EPOCH_TICKS, integer=True))
-    axis.tick_params(length=0, colors=MUTED)
-    axis.spines[["top", "right"]].set_visible(False)
-    axis.spines[["left", "bottom"]].set_color(GRID)
-    axis.grid(axis="y", color=GRID)
-    axis.set_axisbelow(True)
+    axis.xaxis.set_major_locator(MaxNLocator(MAX_EPOCH_TICKS, integer=True))
     axis.legend(frameon=False, labelcolor=INK)
     return figure
 
@@ -82,7 +70,7 @@ def main() -> None:
 
     figure_path = arguments.figure_dir / f"{arguments.run}_learning_curve.png"
     figure_path.parent.mkdir(parents=True, exist_ok=True)
-    plot_learning_curve(history, arguments.run).savefig(figure_path, dpi=150)
+    plot_learning_curve(history, arguments.run).savefig(figure_path, dpi=FIGURE_DPI)
     worst = worst_cases(predictions, SHEET_IMAGES)
     captions = [f"{row.id}: true {row.boneage:.0f}, pred {row.predicted:.0f}" for row in worst.itertuples(index=False)]
     folder = cached_folder(IMAGE_SOURCE, SHEET_SOURCE_SIZE, machine.cache_dir, machine.archive_root)

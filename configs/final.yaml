@@ -1,0 +1,15 @@
+frozen: false
+members:
+  - run4
+  - run5_seed43
+  - run5_seed44
+views:
+  - {shift_x: 0.0, shift_y: 0.0, scale: 1.0}
+  - {shift_x: 0.03, shift_y: 0.0, scale: 1.0}
+  - {shift_x: -0.03, shift_y: 0.0, scale: 1.0}
+  - {shift_x: 0.0, shift_y: 0.0, scale: 0.95}
+  - {shift_x: 0.0, shift_y: 0.0, scale: 1.05}
+official_csv: data/rsna_val/Validation Dataset.csv
+official_images: 1425
+output_dir: outputs/final
+metrics_json: results/final_metrics.json

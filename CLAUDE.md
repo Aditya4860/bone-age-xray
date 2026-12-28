@@ -41,14 +41,18 @@ boneage/
   transforms.py      albumentations pipelines for train and eval
   model.py           BoneAgeNet: timm backbone + sex branch + head
   train.py           training loop, AMP, checkpoint and resume, CSV logging
-  evaluate.py        metrics, breakdowns, bias plot, worst cases; --final for the official set
+  ensemble.py        averages several trained runs and several fixed views of each image
+  evaluate.py        metrics, breakdowns, worst cases, run comparisons; --averages to compare ways of averaging on
+                     the internal fold; --final to score the official set, once
+  figures.py         scatter, bias and age band figures, and the shared chart style
   external.py        Digital Hand Atlas loader and per-group evaluation
-  gradcam.py         heatmap generation and gallery
+  gradcam.py         heatmap galleries, and how much heat falls outside the hand
   baseline.py        mean-age-per-sex baseline
   runlog.py          adds a finished run's row to results/runs.csv
   report.py          learning curve, breakdown, comparison and worst cases of a finished run
 configs/             data.yaml, prep*.yaml, machine_*.yaml (folders and workers), run_base.yaml (settings all runs
-                     share), and one YAML per run with what differs: run1.yaml ... run5.yaml, ablation_*.yaml
+                     share), and one YAML per run with what differs: run1.yaml ... run4.yaml, run5_seed*.yaml,
+                     ablation_*.yaml. final.yaml names the runs and views that make up the final model
 kaggle/
   pack.py            bundles the package into the one script a push uploads (bundle.py, not committed)
   prep/              kernel that builds the image cache
@@ -66,8 +70,8 @@ tests/               pytest, using synthetic images generated in the tests
 | --- | --- | --- |
 | RSNA training images + CSV | `data/rsna_train/` | `kmader/rsna-bone-age` |
 | RSNA official validation | `data/rsna_val/` | private dataset `<user>/rsna-bone-age-validation` |
-| Digital Hand Atlas | `data/dha/` | private dataset `<user>/digital-hand-atlas` |
-| Resized image cache | `cache/<size>/rsna_train/` | `rsna_train_<size>.tar` and `rsna_val_<size>.tar` from the `prep` kernel, attached as a kernel source |
+| Digital Hand Atlas | `data/dha/` | none: it stays on the laptop, see `docs/data.md` |
+| Resized image cache | `cache/<size>/rsna_train/` and `rsna_val/` | `rsna_train_<size>.tar` and `rsna_val_<size>.tar` from the `prep` kernel, attached as a kernel source |
 
 Paths come from the config, so the same code runs locally and on Kaggle. Kaggle mounts a dataset at
 `/kaggle/input/datasets/<owner>/<name>/` or, in older notebooks, `/kaggle/input/<name>/`; configs list both.
@@ -83,9 +87,12 @@ python -m boneage.train --config configs/run1.yaml
 python -m boneage.runlog outputs/run1/summary.json
 python -m boneage.report run2 --against run1
 python -m boneage.evaluate --checkpoint checkpoints/run4/best.pt
-python -m boneage.evaluate --checkpoint checkpoints/run5/best.pt --final
-python -m boneage.external --checkpoint checkpoints/run5/best.pt
-python -m boneage.gradcam --checkpoint checkpoints/run5/best.pt
+python -m boneage.evaluate --averages
+python -m boneage.gradcam --checkpoint checkpoints/run4/best.pt
+python -m boneage.preprocess --config configs/prep_val.yaml
+python -m boneage.evaluate --final
+python -m boneage.figures outputs/final/scored_predictions.csv
+python -m boneage.external
 python kaggle/pack.py kaggle/train --config configs/run1.yaml
 kaggle kernels push -p kaggle/train
 kaggle kernels status <user>/boneage-train

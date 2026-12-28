@@ -9,7 +9,7 @@ Run the commands from the repo root with the virtual environment active. `<user>
 | --- | --- | --- | --- | --- |
 | RSNA training set | Training and the internal validation split | 12,611 PNGs and a CSV | `data/rsna_train/` | `kmader/rsna-bone-age` |
 | RSNA validation set | Final test, scored once | 1,425 PNGs and a CSV | `data/rsna_val/` | `<user>/rsna-bone-age-validation`, private |
-| Digital Hand Atlas | External test by ethnic group | Checked in Phase 5 | `data/dha/` | `<user>/digital-hand-atlas`, private |
+| Digital Hand Atlas | External test by ethnic group | Checked in Phase 5 | `data/dha/` | None, it stays on the laptop |
 
 Inside a Kaggle notebook, a dataset is mounted at `/kaggle/input/datasets/<owner>/<name>/`. Older notebooks use
 `/kaggle/input/<name>/`. The Kaggle configs list both, and the code uses the one that exists.
@@ -91,9 +91,8 @@ offers the whole atlas as one 7 GB download, or through a request form.
 
 1. Ask the lab about terms of use through its [contact page](https://ipilab.usc.edu/contact/). See the licence section
    below for why.
-2. Download the atlas into `data/downloads/` and unpack it into `data/dha/`.
-3. If the terms allow it, upload it as the private dataset `<user>/digital-hand-atlas`, using the same steps as for the
-   validation set.
+2. Download the atlas into `data/downloads/` and unpack it into `data/dha/`. The external test runs on the laptop, so the
+   atlas is not uploaded to Kaggle.
 
 For each subject the site lists ethnic group (`ASI` Asian, `BLK` African American, `CAU` Caucasian, `HIS` Hispanic), sex,
 age, date of birth, exam date, Tanner stage, height, weight, trunk height and two readings. It does not state the file
@@ -107,6 +106,7 @@ grayscale PNG. It finds images by file name and never opens a label file.
 | Where | Command | Images | Output |
 | --- | --- | --- | --- |
 | Laptop | `python -m boneage.preprocess` | Training only | `cache/<size>/rsna_train/<id>.png` |
+| Laptop, for the final test | `python -m boneage.preprocess --config configs/prep_val.yaml` | Validation only | `cache/<size>/rsna_val/<id>.png` |
 | Kaggle | the `boneage-prep` kernel | Training and validation | `rsna_train_<size>.tar` and `rsna_val_<size>.tar` |
 
 Both also write `manifest.csv`, with a hash of each image's pixels, and `contact_sheet.png`, with 16 training images.

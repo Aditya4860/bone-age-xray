@@ -137,6 +137,7 @@ class MachineConfig:
     """Folders and worker count of one machine. `train_csv` lists candidates, and the first that exists is used.
 
     `archive_root` is searched for the image archives, or is None where the cache is already unpacked.
+    `eval_batch_limit` caps the batches used for scoring, so they fit a small GPU. None leaves them to the run.
     """
 
     train_csv: tuple[Path, ...]
@@ -147,6 +148,7 @@ class MachineConfig:
     checkpoint_dir: Path
     output_dir: Path
     workers: int
+    eval_batch_limit: int | None
 
 
 def load_machine_config(path: Path) -> MachineConfig:
@@ -160,4 +162,49 @@ def load_machine_config(path: Path) -> MachineConfig:
         checkpoint_dir=Path(values["checkpoint_dir"]),
         output_dir=Path(values["output_dir"]),
         workers=int(values["workers"]),
+        eval_batch_limit=int(values["eval_batch_limit"]) if values["eval_batch_limit"] else None,
+    )
+
+
+@dataclass(frozen=True)
+class View:
+    """One fixed copy of an image, moved by a fraction of its size and scaled. The default is the original."""
+
+    shift_x: float = 0.0
+    shift_y: float = 0.0
+    scale: float = 1.0
+
+
+@dataclass(frozen=True)
+class FinalConfig:
+    """The final model, which averages every member run over every view, and the official set it is scored on.
+
+    `frozen` stays false until the model is chosen. The official set cannot be scored before that.
+    """
+
+    frozen: bool
+    members: tuple[str, ...]
+    views: tuple[View, ...]
+    official_csv: Path
+    official_images: int
+    output_dir: Path
+    metrics_json: Path
+
+    def __post_init__(self) -> None:
+        if not self.members or len(set(self.members)) != len(self.members):
+            raise ValueError("members must name at least one run, each only once")
+        if not self.views or self.views[0] != View():
+            raise ValueError("the first view must be the original image")
+
+
+def load_final_config(path: Path) -> FinalConfig:
+    values = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return FinalConfig(
+        frozen=values["frozen"] is True,
+        members=tuple(values["members"]),
+        views=tuple(View(**view) for view in values["views"]),
+        official_csv=Path(values["official_csv"]),
+        official_images=int(values["official_images"]),
+        output_dir=Path(values["output_dir"]),
+        metrics_json=Path(values["metrics_json"]),
     )

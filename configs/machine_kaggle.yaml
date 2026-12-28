@@ -8,3 +8,4 @@ archive_root: /kaggle/input
 checkpoint_dir: /kaggle/working/checkpoints
 output_dir: /kaggle/working/outputs
 workers: 4
+eval_batch_limit: null

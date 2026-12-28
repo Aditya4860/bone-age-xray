@@ -7,3 +7,4 @@ archive_root: null
 checkpoint_dir: checkpoints
 output_dir: outputs
 workers: 2
+eval_batch_limit: 16

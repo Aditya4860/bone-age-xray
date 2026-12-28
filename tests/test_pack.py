@@ -185,8 +185,8 @@ def test_a_failed_run_does_not_stop_the_others(
 
 
 def test_the_train_bundle_carries_its_runs_and_the_split(pack: ModuleType) -> None:
-    text = pack.build_bundle(REPO / "kaggle" / "train", "abc1234", ["configs/run4.yaml", "configs/run5.yaml"])
-    assert "RUN_CONFIGS = ['configs/run4.yaml', 'configs/run5.yaml']" in text
+    text = pack.build_bundle(REPO / "kaggle" / "train", "abc1234", ["configs/run4.yaml", "configs/run5_seed43.yaml"])
+    assert "RUN_CONFIGS = ['configs/run4.yaml', 'configs/run5_seed43.yaml']" in text
     for name in ("splits/train_val_split.csv", "results/target_stats.json", "configs/run_base.yaml"):
         assert name in text
     with pytest.raises(FileNotFoundError, match="run9"):
