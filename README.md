@@ -5,8 +5,8 @@ project trains a neural network to make the same estimate, in months, from the X
 
 > **This is a learning project, not a medical device.** Do not use it to make decisions about anyone's health.
 
-**Status:** in progress. The data checks, image preparation and training code are done, and the model experiments are
-running. The final test, the external test and a demo come next. [PLAN.md](PLAN.md) lists every step.
+**Status:** in progress. The data checks, image preparation, training code and model experiments are done. The final
+model, the final test, the external test and a demo come next. [PLAN.md](PLAN.md) lists every step.
 
 ## Results so far
 
@@ -18,11 +18,17 @@ Errors are the average gap between the predicted and the true bone age, on 1,262
 | ResNet-50 on 384-pixel images | 6.6 months |
 | EfficientNet-B3 on 384-pixel images | 6.6 months |
 | ConvNeXt-Tiny on 384-pixel images | 6.4 months |
-| ConvNeXt-Tiny on 512-pixel images | 6.2 months |
+| ConvNeXt-Tiny on 512-pixel images | **6.2 months** |
+| ConvNeXt-Tiny on 256-pixel images | 6.5 months |
+| ConvNeXt-Tiny on 384-pixel images, without the child's sex | 7.6 months |
+| ConvNeXt-Tiny on 384-pixel images, with boosted contrast | 6.4 months |
 
-Other image sizes and settings are being compared. The goal is an average error under 6 months on the official test
-set, which has not been scored yet. Finished runs are recorded in
-[results/runs.csv](results/runs.csv).
+- **Larger images help.** 512 pixels beats 384 by 0.18 months (95% range 0.02 to 0.35).
+- **The child's sex matters.** Leaving it out adds 1.23 months of error (95% range 0.95 to 1.50).
+- **Boosting contrast made no measurable difference,** even on the faintest X-rays.
+
+Each setup was trained once, so small gaps could still be luck. The goal is an average error under 6 months on the
+official test set, which has not been scored yet. Every run is recorded in [results/runs.csv](results/runs.csv).
 
 ## How it works
 

@@ -123,9 +123,9 @@ On 27 December 2026 Kaggle's GPU queue was longer than an hour, so runs are shar
 | ablation | best of run 3, no sex branch | 384 | full | How much does sex add? |
 | ablation | best of run 3 | 256 | full | Completes the size curve |
 
-- [ ] After each run: download outputs, append to `results/runs.csv` (run, backbone, size, epochs, best internal
+- [x] After each run: download outputs, append to `results/runs.csv` (run, backbone, size, epochs, best internal
       MAE, GPU minutes, git commit), plot the learning curve to `results/figures/`
-- [ ] If a run is worse than expected, look at the learning curve and the worst cases before proposing a fix
+- [x] If a run is worse than expected, look at the learning curve and the worst cases before proposing a fix
 
 Done when: every row above is in `results/runs.csv`, and the user has picked the final setup.
 

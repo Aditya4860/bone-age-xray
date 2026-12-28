@@ -5,3 +5,6 @@ run2,resnet50.a1_in1k,384,20,6.593,80.7,ecc4f97,NVIDIA GeForce RTX 3050 A Laptop
 run3_efficientnet_b3,efficientnet_b3.ra2_in1k,384,20,6.602,100.5,4f91c2e,NVIDIA GeForce RTX 3050 A Laptop GPU
 run3_convnext_tiny,convnext_tiny.in12k_ft_in1k,384,20,6.371,58.6,ecc4f97,Tesla T4
 run4,convnext_tiny.in12k_ft_in1k,512,20,6.188,109.3,8183e1a,Tesla T4
+ablation_nosex,convnext_tiny.in12k_ft_in1k,384,20,7.599,55.8,379e9ed,Tesla T4
+ablation_clahe,convnext_tiny.in12k_ft_in1k,384,20,6.376,55.4,379e9ed,Tesla T4
+ablation_size256,convnext_tiny.in12k_ft_in1k,256,20,6.535,27.7,379e9ed,Tesla T4
