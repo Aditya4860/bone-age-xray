@@ -156,10 +156,20 @@ def choose_good_cases(predictions: pd.DataFrame, count: int) -> pd.DataFrame:
     return pd.DataFrame(best).drop(columns="error").astype(predictions.dtypes.to_dict()).reset_index(drop=True)
 
 
-def draw_tile(image: np.ndarray, heat: np.ndarray, hand: np.ndarray | None, caption: str) -> np.ndarray:
-    grey = cv2.cvtColor(cv2.normalize(image, None, 0, 255, cv2.NORM_MINMAX), cv2.COLOR_GRAY2BGR)
+def to_colour(image: np.ndarray) -> np.ndarray:
+    """Stretch a grayscale X-ray over the full brightness range and return it as BGR."""
+    return cv2.cvtColor(cv2.normalize(image, None, 0, 255, cv2.NORM_MINMAX), cv2.COLOR_GRAY2BGR)
+
+
+def overlay_heat(picture: np.ndarray, heat: np.ndarray) -> np.ndarray:
+    """Lay a heatmap from 0 to 1 over a BGR picture of the same size."""
     colour = cv2.applyColorMap((255 * heat).astype(np.uint8), cv2.COLORMAP_INFERNO)
-    both = cv2.addWeighted(grey, 1 - HEAT_OPACITY, colour, HEAT_OPACITY, 0)
+    return cv2.addWeighted(picture, 1 - HEAT_OPACITY, colour, HEAT_OPACITY, 0)
+
+
+def draw_tile(image: np.ndarray, heat: np.ndarray, hand: np.ndarray | None, caption: str) -> np.ndarray:
+    grey = to_colour(image)
+    both = overlay_heat(grey, heat)
     if hand is not None:
         outline, _ = cv2.findContours(hand.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
         cv2.drawContours(both, outline, -1, OUTLINE_COLOUR, 2)

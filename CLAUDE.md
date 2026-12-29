@@ -46,6 +46,7 @@ boneage/
                      the internal fold; --final to score the official set, once
   figures.py         scatter, bias and age band figures, and the shared chart style
   external.py        Digital Hand Atlas loader and per-group evaluation
+  predict.py         one X-ray file in, estimate and heatmap picture out, for the demo
   gradcam.py         heatmap galleries, and how much heat falls outside the hand
   markers.py         how much predictions change when the letter markers beside the hand are erased
   baseline.py        mean-age-per-sex baseline
@@ -61,7 +62,7 @@ kaggle/
 splits/              train_val_split.csv (ids only, safe to commit)
 results/             runs.csv, final_metrics.json, gradcam_summary.json, marker_summary.json, figures/*.png
                      (no patient images)
-app/                 Gradio demo (app.py, requirements.txt)
+app/                 Gradio demo for this computer (app.py, style.css). It loads nothing from the internet
 notebooks/           01_explore.ipynb
 tests/               pytest, using synthetic images generated in the tests
 ```
@@ -96,6 +97,7 @@ python -m boneage.preprocess --config configs/prep_val.yaml
 python -m boneage.evaluate --final
 python -m boneage.figures outputs/final/scored_predictions.csv
 python -m boneage.external
+python -m app.app
 python kaggle/pack.py kaggle/train --config configs/run1.yaml
 kaggle kernels push -p kaggle/train
 kaggle kernels status <user>/boneage-train

@@ -5,8 +5,8 @@ project trains a neural network to make the same estimate, in months, from the X
 
 > **This is a learning project, not a medical device.** Do not use it to make decisions about anyone's health.
 
-**Status:** in progress. The model is final and has been scored on the official test set. The external test and a demo
-come next. [PLAN.md](PLAN.md) lists every step.
+**Status:** in progress. The model is final and has been scored on the official test set, and a demo runs on your own
+computer. The external test comes next. [PLAN.md](PLAN.md) lists every step.
 
 ## Final result
 
@@ -120,6 +120,19 @@ python -m boneage.report run2                            # errors by sex and age
 ```
 
 An interrupted training run continues from its last finished epoch when you start it again.
+
+### Try the demo
+
+The demo is a page on your own computer. You add a hand X-ray, choose the child's sex, and get the estimated bone age with
+a heatmap of the areas that moved it most. It needs the final model, which is not published here, so train it first:
+
+```
+python -m boneage.train --config configs/run4.yaml       # the final model
+python -m app.app                                        # then open the address it prints
+```
+
+It also works without a graphics card, at about 2 seconds per X-ray. Uploads stay on your computer. The page warns you
+when a picture is in colour or shows no clear hand, but it can't catch every wrong picture. **It is not for clinical use.**
 
 ## Data and credits
 

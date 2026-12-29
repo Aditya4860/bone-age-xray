@@ -153,10 +153,11 @@ external table is in `results/external_metrics.csv`.
 
 ## Phase 6: Demo
 
-- [ ] `app/app.py`: Gradio interface, image upload plus a sex radio button, outputs the predicted bone age in years
+- [x] `app/app.py`: Gradio interface, image upload plus a sex radio button, outputs the predicted bone age in years
       and months and a Grad-CAM overlay. Use the same preprocessing as training. A visible "not for clinical use"
       line
-- [ ] Load weights from a Hugging Face model repo; mark the predict function with `@spaces.GPU` for ZeroGPU
+- [ ] Load weights from a Hugging Face model repo; mark the predict function with `@spaces.GPU` for ZeroGPU.
+      Waiting: free hosting needs an account older than 30 days with a verified email (checked on 29 December 2026)
 - [ ] Run it locally first. Ask before creating the model repo, uploading weights, or creating the Space
 - [ ] If the user cannot host it, record a short screen capture of the local app for the README instead
 

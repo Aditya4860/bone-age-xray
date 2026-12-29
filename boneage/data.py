@@ -62,11 +62,22 @@ def compute_target_stats(train_labels: pd.DataFrame) -> TargetStats:
     return TargetStats(mean=float(ages.mean()), std=float(ages.std()))
 
 
-def read_grayscale(path: Path) -> np.ndarray:
-    image = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
+def read_image(path: Path, mode: int) -> np.ndarray:
+    """Decode from memory, because OpenCV cannot open paths with non-English letters on Windows."""
+    content = np.fromfile(path, np.uint8) if path.is_file() else np.empty(0, np.uint8)
+    image = cv2.imdecode(content, mode) if content.size else None
     if image is None:
         raise FileNotFoundError(f"Cannot read image: {path}")
     return image
+
+
+def read_grayscale(path: Path) -> np.ndarray:
+    return read_image(path, cv2.IMREAD_GRAYSCALE)
+
+
+def to_tensor(image: np.ndarray) -> torch.Tensor:
+    """Turn an HxWx1 array into the 1xHxW float tensor the network expects."""
+    return torch.from_numpy(np.ascontiguousarray(image.transpose(2, 0, 1), dtype=np.float32))
 
 
 class BoneAgeDataset(Dataset[tuple[torch.Tensor, torch.Tensor, torch.Tensor]]):
@@ -101,9 +112,7 @@ class BoneAgeDataset(Dataset[tuple[torch.Tensor, torch.Tensor, torch.Tensor]]):
 
     def _load_image(self, index: int) -> torch.Tensor:
         pixels = read_grayscale(self.image_dir / f"{self.ids[index]}.png")[..., np.newaxis]
-        scaled = self.transform(image=pixels)["image"] if self.transform else pixels / MAX_PIXEL
-        channels_first = np.ascontiguousarray(scaled.transpose(2, 0, 1), dtype=np.float32)
-        return torch.from_numpy(channels_first)
+        return to_tensor(self.transform(image=pixels)["image"] if self.transform else pixels / MAX_PIXEL)
 
 
 def write_split_files(config: DataConfig) -> tuple[pd.DataFrame, TargetStats]:

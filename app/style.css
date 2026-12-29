@@ -1,0 +1,128 @@
+:root {
+  --lightbox: #e8eff3;
+  --panel: #ffffff;
+  --ink: #14212b;
+  --muted: #4d616e;
+  --signal: #1f6fd0;
+  --caution: #fdeccb;
+  --caution-ink: #4a2f00;
+  --film-letters: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif;
+}
+
+.dark {
+  --lightbox: #10181e;
+  --panel: #1a252d;
+  --ink: #e8eff3;
+  --muted: #a3b5c0;
+  --signal: #6aa9f2;
+  --caution: #4a3710;
+  --caution-ink: #fdeccb;
+}
+
+body,
+.gradio-container {
+  background: var(--lightbox) !important;
+  color: var(--ink);
+}
+
+#title h1 {
+  font-family: var(--film-letters);
+  font-size: clamp(1.2rem, 6.4vw, 2rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+#warning {
+  border-left: 4px solid var(--signal);
+  padding-left: 0.9rem;
+}
+
+#answer {
+  background: var(--panel);
+  color: var(--ink);
+  padding: 1.25rem 1.5rem !important;
+}
+
+#answer p {
+  margin: 0.5rem 0 0;
+  max-width: 60ch;
+}
+
+#answer .age {
+  font-family: var(--film-letters);
+  font-size: clamp(1.6rem, 7.5vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  margin-top: 0;
+}
+
+#answer .months,
+#answer .unit,
+#answer .waiting {
+  color: var(--muted);
+}
+
+#answer .unit {
+  font-size: 0.85rem;
+  margin-top: 0;
+}
+
+#answer .note {
+  background: var(--caution);
+  color: var(--caution-ink);
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+}
+
+#answer .note + .age {
+  margin-top: 1rem;
+}
+
+.ruler {
+  border-bottom: 2px solid var(--ink);
+  height: 2.6rem;
+  margin: 0.75rem 0 1.7rem;
+  position: relative;
+}
+
+.ruler span {
+  position: absolute;
+}
+
+.ruler .band {
+  background: var(--signal);
+  bottom: 0;
+  opacity: 0.35;
+  top: 0;
+}
+
+.ruler .mark {
+  background: var(--ink);
+  bottom: 0;
+  top: 0;
+  transform: translateX(-50%);
+  width: 3px;
+}
+
+.ruler .tick {
+  color: var(--muted);
+  font-family: var(--film-letters);
+  font-size: 0.85rem;
+  line-height: 1;
+  top: calc(100% + 0.6rem);
+  transform: translateX(-50%);
+}
+
+.ruler .tick::before {
+  background: var(--ink);
+  content: "";
+  height: 0.4rem;
+  left: 50%;
+  position: absolute;
+  top: -0.6rem;
+  width: 2px;
+}
+
+#limits {
+  max-width: 75ch;
+}
