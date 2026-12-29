@@ -58,14 +58,12 @@ held back from training, not the official test set. The [model card](MODEL_CARD.
 ## How it works
 
 ```mermaid
-flowchart LR
-    xray["Hand X-ray"] --> square["Pad to a square,<br>resize to 512 px"]
-    square --> copies["Five slightly<br>moved copies"]
+flowchart TD
+    xray["Hand X-ray"] --> copies["Pad to a square,<br>resize to 512 px,<br>make five moved copies"]
     copies --> network["ConvNeXt-Tiny,<br>pretrained on photos"]
-    network --> head["Two small<br>final layers"]
+    network --> head["Two small final layers"]
     sex["Child's sex"] --> head
-    head --> average["Average of the<br>five estimates"]
-    average --> age["Bone age<br>in months"]
+    head --> age["Bone age in months,<br>the average of<br>five estimates"]
 ```
 
 1. Each X-ray is padded to a square, so the hand is never stretched, and resized to 512 pixels.
