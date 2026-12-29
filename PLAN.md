@@ -159,7 +159,7 @@ external table is in `results/external_metrics.csv`.
 - [ ] Load weights from a Hugging Face model repo; mark the predict function with `@spaces.GPU` for ZeroGPU.
       Waiting: free hosting needs an account older than 30 days with a verified email (checked on 29 December 2026)
 - [ ] Run it locally first. Ask before creating the model repo, uploading weights, or creating the Space
-- [ ] If the user cannot host it, record a short screen capture of the local app for the README instead
+- [x] If the user cannot host it, record a short screen capture of the local app for the README instead
 
 Done when: the demo works locally, and on Hugging Face if the user approved it.
 

@@ -8,6 +8,12 @@ project trains a neural network to make the same estimate, in months, from the X
 **Status:** in progress. The model is final and has been scored on the official test set, and a demo runs on your own
 computer. The external test comes next. [PLAN.md](PLAN.md) lists every step.
 
+![The demo: an X-ray is added, the sex is chosen, and the estimated bone age appears with a heatmap](docs/demo.gif)
+
+*The demo with a [public-domain X-ray](https://commons.wikimedia.org/wiki/File:X-ray_of_a_hand_before_automatic_bone_age_calculation.jpg)
+by Mikael Häggström (CC0). It shows the hand of a 16-year-old boy, taken because of delayed puberty, so a bone age below his
+real age is plausible. It is an example, not a test of the model.*
+
 ## Final result
 
 On the 1,425 X-rays of the official test set, the model's estimate is **6.14 months** away from the true bone age on
@@ -138,7 +144,7 @@ when a picture is in colour or shows no clear hand, but it can't catch every wro
 
 The X-rays come from the [RSNA Pediatric Bone Age Challenge 2017](https://www.rsna.org/rsnai/ai-image-challenge/RSNA-Pediatric-Bone-Age-Challenge-2017),
 through a [copy on Kaggle](https://www.kaggle.com/datasets/kmader/rsna-bone-age). RSNA allows academic, educational and
-other non-commercial use. No X-rays or trained weights are published here.
+other non-commercial use. No X-rays from these datasets and no trained weights are published here.
 
 > Halabi SS, Prevedello LM, Kalpathy-Cramer J, et al. The RSNA Pediatric Bone Age Machine Learning Challenge. *Radiology*
 > 2019; 290(2):498-503. [doi:10.1148/radiol.2018180736](https://doi.org/10.1148/radiol.2018180736)
