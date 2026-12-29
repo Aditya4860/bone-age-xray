@@ -20,7 +20,7 @@ then tested externally on the USC Digital Hand Atlas by ethnic group. The work p
 
 - No inline comments. Clear names, small functions and type hints instead.
 - Short docstrings only where a public function's contract is not obvious from its name and types.
-- Python 3.11+, formatted and linted with `ruff`.
+- Python 3.12+, formatted and linted with `ruff`.
 - One config file per run in `configs/`, loaded into a dataclass. No magic numbers in training code.
 - Fixed seeds everywhere (`random`, `numpy`, `torch`), set from the config.
 
@@ -52,6 +52,7 @@ boneage/
   baseline.py        mean-age-per-sex baseline
   runlog.py          adds a finished run's row to results/runs.csv
   report.py          learning curve, breakdown, comparison and worst cases of a finished run
+  summary.py         the README's comparisons and error spread, from saved predictions only
 configs/             data.yaml, prep*.yaml, machine_*.yaml (folders and workers), run_base.yaml (settings all runs
                      share), and one YAML per run with what differs: run1.yaml ... run4.yaml, run5_seed*.yaml,
                      ablation_*.yaml. final.yaml names the runs and views that make up the final model
@@ -60,11 +61,14 @@ kaggle/
   prep/              kernel that builds the image cache
   train/             kernel that trains one or more configs
 splits/              train_val_split.csv (ids only, safe to commit)
-results/             runs.csv, final_metrics.json, gradcam_summary.json, marker_summary.json, figures/*.png
-                     (no patient images)
+results/             runs.csv, final_metrics.json, gradcam_summary.json, marker_summary.json, summary.json,
+                     figures/*.png (no patient images)
+MODEL_CARD.md        what the model is and isn't for, results, weaknesses
+docs/                data.md (sources and terms), reproduce.md (the command behind every number), demo.gif
 app/                 Gradio demo for this computer (app.py, style.css). It loads nothing from the internet
 notebooks/           01_explore.ipynb
-tests/               pytest, using synthetic images generated in the tests
+tests/               pytest, using synthetic images generated in the tests. test_docs.py fails when a number in the
+                     README, model card or guide differs from the result files
 ```
 
 ## Data locations
@@ -96,6 +100,7 @@ python -m boneage.markers --checkpoint checkpoints/run4/best.pt
 python -m boneage.preprocess --config configs/prep_val.yaml
 python -m boneage.evaluate --final
 python -m boneage.figures outputs/final/scored_predictions.csv
+python -m boneage.summary
 python -m boneage.external
 python -m app.app
 python kaggle/pack.py kaggle/train --config configs/run1.yaml

@@ -1,0 +1,93 @@
+{
+  "runs": {
+    "reference": "run3_convnext_tiny",
+    "minus_reference": {
+      "run2": {
+        "images": 1262,
+        "difference": 0.222,
+        "low": 0.028,
+        "high": 0.417
+      },
+      "run3_efficientnet_b3": {
+        "images": 1262,
+        "difference": 0.232,
+        "low": 0.028,
+        "high": 0.436
+      },
+      "run4": {
+        "images": 1262,
+        "difference": -0.183,
+        "low": -0.347,
+        "high": -0.018
+      },
+      "ablation_size256": {
+        "images": 1262,
+        "difference": 0.164,
+        "low": 0.001,
+        "high": 0.328
+      },
+      "ablation_nosex": {
+        "images": 1262,
+        "difference": 1.229,
+        "low": 0.954,
+        "high": 1.504
+      },
+      "ablation_clahe": {
+        "images": 1262,
+        "difference": 0.005,
+        "low": -0.12,
+        "high": 0.129
+      }
+    },
+    "ablation_clahe_on_faintest_quarter": {
+      "images": 316,
+      "difference": 0.036,
+      "low": -0.246,
+      "high": 0.318
+    }
+  },
+  "averages": {
+    "run4 alone": {
+      "mae": 6.188
+    },
+    "run5_seed43 alone": {
+      "mae": 6.218
+    },
+    "run5_seed44 alone": {
+      "mae": 6.253
+    },
+    "run4 with copies": {
+      "mae": 6.108,
+      "compared_with": "run4 alone",
+      "difference": -0.08,
+      "low": -0.14,
+      "high": -0.019
+    },
+    "all members": {
+      "mae": 6.116,
+      "compared_with": "run4 alone",
+      "difference": -0.072,
+      "low": -0.146,
+      "high": 0.001
+    },
+    "all members with copies": {
+      "mae": 6.072,
+      "compared_with": "all members",
+      "difference": -0.044,
+      "low": -0.091,
+      "high": 0.002
+    },
+    "all members with copies minus the final model": {
+      "images": 1262,
+      "difference": -0.037,
+      "low": -0.097,
+      "high": 0.024
+    }
+  },
+  "final_errors": {
+    "images": 1425,
+    "share_within_12_months": 0.874,
+    "median_error": 4.842,
+    "largest_error": 45.027
+  }
+}

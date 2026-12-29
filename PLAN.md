@@ -165,9 +165,13 @@ Done when: the demo works locally, and on Hugging Face if the user approved it.
 
 ## Phase 7: Write-up
 
-- [ ] `README.md`: the question, data with attribution, method diagram, results table with the baseline, ablations,
-      external test, bias plot, Grad-CAM findings, limits, how to reproduce, licence notes
-- [ ] `MODEL_CARD.md`: intended use, training data, metrics, known weaknesses (age bands, groups), not for clinical use
-- [ ] Three resume bullets with the real numbers, for the user to edit
+- [x] `README.md`: the question, data with attribution, method diagram, results table with the baseline, ablations,
+      bias plot, Grad-CAM findings, limits, how to reproduce, licence notes
+- [ ] External test in `README.md` and `MODEL_CARD.md`. Waiting for the Digital Hand Atlas test in Phase 5, which needs
+      the USC lab's permission first
+- [x] `MODEL_CARD.md`: intended use, training data, metrics, known weaknesses (age bands, groups), not for clinical use
+- [x] `docs/reproduce.md`: the command behind every number. Rehearsed on 29 December 2026 from a fresh clone, with the
+      saved weights of the full runs and made-up data in place of the official set
+- [x] Three resume bullets with the real numbers, for the user to edit. Given in the chat, not kept here
 
 Done when: a fresh clone plus `docs/data.md` is enough for someone to reproduce every number in the README.
