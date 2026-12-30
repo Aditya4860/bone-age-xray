@@ -35,9 +35,10 @@ root with the virtual environment active.
    hf upload <user>/bone-age-xray outputs/hosting/space --type space
    ```
 
-7. Let the page read the private model. On Hugging Face, open **Settings, Access Tokens** and create a fine-grained token that
-   can only read `<user>/bone-age-xray-model`. Then open the settings of the page and add it as a secret with the name
-   `HF_TOKEN`. Never put the token in a file of this project.
+7. Let the page read the private model. On Hugging Face, open **Settings, Access Tokens** and create a fine-grained token.
+   Choose **Custom** instead of a preset, select only `<user>/bone-age-xray-model`, and allow only reading its contents. Then
+   open the settings of the page and add the token as a secret with the name `HF_TOKEN`. Never put it in a file of this
+   project.
 
 The page restarts and downloads the model. With the example X-ray and "Boy" it should answer 13 years 9 months, or very close
 to it.

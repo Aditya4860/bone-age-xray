@@ -12,7 +12,7 @@
 | Network | ConvNeXt-Tiny (`convnext_tiny.in12k_ft_in1k` from `timm`) on 512-pixel images, with the sex as a second input |
 | Estimate | Average over five slightly moved copies of the X-ray |
 | Settings | [configs/run4.yaml](configs/run4.yaml) and [configs/final.yaml](configs/final.yaml) |
-| Weights | Not published |
+| Weights | Not published, but you can try the model in the [online demo](https://huggingface.co/spaces/Aditya4860/bone-age-xray) |
 
 ## Intended use
 

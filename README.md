@@ -6,6 +6,9 @@ once on 1,425 X-rays that played no part in building it.
 
 > **This is a learning project, not a medical device.** Do not use it to make decisions about anyone's health.
 
+**[Try the demo online](https://huggingface.co/spaces/Aditya4860/bone-age-xray)** with the example X-ray.
+Please don't upload a patient's X-ray.
+
 ![The demo: an X-ray is added, the sex is chosen, and the estimated bone age appears with a heatmap](docs/demo.gif)
 
 *The demo with a [public-domain X-ray](https://commons.wikimedia.org/wiki/File:X-ray_of_a_hand_before_automatic_bone_age_calculation.jpg)
@@ -128,7 +131,9 @@ pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytor
 The X-rays are not in this repository. [docs/data.md](docs/data.md) explains how to download them, and
 [docs/reproduce.md](docs/reproduce.md) lists the command behind every number on this page.
 
-**The demo** is a page on your own computer. The trained model is not published here, so train it first:
+**The demo** is [online](https://huggingface.co/spaces/Aditya4860/bone-age-xray) and needs no setup. If nobody has used it
+for a while, it takes a moment to wake up. You can also run it on your own computer. The trained model is not published,
+so train it first:
 
 ```
 python -m boneage.preprocess                             # resize the training images once
@@ -136,8 +141,9 @@ python -m boneage.train --config configs/run4.yaml       # the final model
 python -m app.app                                        # then open the address it prints
 ```
 
-The demo also works without a graphics card, at about 2 seconds per X-ray. Uploads stay on your computer. The page warns
-you when a picture is in colour or shows no clear hand, but it can't catch every wrong picture.
+On your own computer, uploads stay there, and it also works without a graphics card, at about 2 seconds per X-ray. Uploads
+to the online demo go to Hugging Face. Both versions warn you when a picture is in colour or shows no clear hand, but they
+can't catch every wrong picture. [docs/hosting.md](docs/hosting.md) explains how to put your own copy online.
 
 ## Data, licences and credits
 
