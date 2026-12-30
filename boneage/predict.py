@@ -1,10 +1,11 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import albumentations as A
 import cv2
 import numpy as np
 import torch
+from PIL import Image
 
 from boneage.config import FinalConfig, MachineConfig
 from boneage.data import TargetStats, read_grayscale, read_image, to_tensor
@@ -15,6 +16,7 @@ from boneage.train import Session, load_checkpoint
 from boneage.transforms import view_transform
 
 COLOUR_LIMIT = 8.0
+MAX_PIXELS = 50_000_000
 
 
 @dataclass(frozen=True)
@@ -27,6 +29,18 @@ class Estimate:
     months: float
     picture: np.ndarray
     plausible: bool
+
+
+def read_xray(path: Path) -> np.ndarray:
+    """Read an uploaded file in grey. Huge pictures are refused before decoding, because they could fill the memory."""
+    try:
+        with Image.open(path) as picture:
+            pixels = picture.width * picture.height
+    except (OSError, Image.DecompressionBombError) as error:
+        raise FileNotFoundError(f"Cannot read image: {path}") from error
+    if pixels > MAX_PIXELS:
+        raise FileNotFoundError(f"More than {MAX_PIXELS} pixels: {path}")
+    return read_grayscale(path)
 
 
 def is_colourful(path: Path) -> bool:
@@ -64,12 +78,13 @@ class BoneAgePredictor:
         self.members = [self._load(member_checkpoint(name, machine), config) for name in config.members]
 
     def _load(self, checkpoint: Path, config: FinalConfig) -> Member:
-        session, run, stats = load_checkpoint(checkpoint, self.device)
-        session.model.eval()
+        loaded, run, stats = load_checkpoint(checkpoint, torch.device("cpu"))
+        amp = run.amp and self.device.type == "cuda"
+        session = replace(loaded, model=loaded.model.eval().to(self.device), device=self.device, amp=amp)
         return Member(session, stats, run.cache_size, tuple(view_transform(run, view) for view in config.views))
 
     def estimate(self, path: Path, male: bool) -> Estimate:
-        square = pad_to_square(read_grayscale(path))
+        square = pad_to_square(read_xray(path))
         sex = torch.tensor([[float(male)]], device=self.device)
         prepared = [member.prepare(square) for member in self.members]
         months = [member.predict(images, sex) for member, images in zip(self.members, prepared, strict=True)]

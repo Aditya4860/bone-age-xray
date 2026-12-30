@@ -7,6 +7,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import gradio as gr
 import numpy as np
@@ -23,7 +24,6 @@ HOST = "127.0.0.1"
 PORT = 7860
 MAX_UPLOAD = "50mb"
 CLEAN_EVERY_SECONDS = 600
-KEEP_COPIES_SECONDS = 3600
 MONTHS_PER_YEAR = 12
 OLDEST_YEARS = 19
 TICK_YEARS = 3
@@ -37,13 +37,14 @@ WARNING = (
 )
 WAITING = "<p class='waiting'>Add an X-ray of a child's left hand and choose the sex. The estimate appears here.</p>"
 HEAT_LABEL = "Brighter areas moved the estimate most"
+EXAMPLE_LABEL = "No X-ray at hand? Use the example"
 CAUTION = (
     "This picture is in colour, or no clear hand stands out in it. "
     "If it is not an X-ray of one hand, ignore the estimate."
 )
 NO_XRAY = "Add an X-ray first."
 NO_SEX = "Choose girl or boy first. The estimate depends on it."
-UNREADABLE = "This file can't be read as an image. Use a PNG or JPG file."
+UNREADABLE = "This file can't be used. Choose a PNG or JPG picture of up to 50 megapixels."
 
 
 @dataclass(frozen=True)
@@ -53,6 +54,24 @@ class FinalScore:
     images: int
     error: float
     young_bias: float
+
+
+@dataclass(frozen=True)
+class Hosting:
+    """What differs between the page on this computer and the page online."""
+
+    keep_copies_seconds: int
+    closing_lines: str
+    upload_warning: str | None = None
+    example: tuple[str, str] | None = None
+
+
+THIS_COMPUTER = Hosting(
+    keep_copies_seconds=3600,
+    closing_lines=(
+        "- Uploads stay on this computer. Temporary copies are deleted after about an hour, or when you stop the app."
+    ),
+)
 
 
 def load_final_score(path: Path) -> FinalScore:
@@ -104,13 +123,13 @@ def describe(estimate: Estimate, score: FinalScore) -> str:
     )
 
 
-def limits_text(score: FinalScore) -> str:
+def limits_text(score: FinalScore, hosting: Hosting) -> str:
     return (
         "### Know before you trust it\n"
         f"- It only knows children's hands, up to {OLDEST_YEARS} years, and gives adults an age in that range too.\n"
         f"- Children under 5 are estimated {score.young_bias:.0f} months too old on average.\n"
         "- Letters on the film can change the estimate: by about 1 month on average in our tests, and by up to 8.\n"
-        "- Uploads stay on this computer. Temporary copies are deleted after about an hour, or when you stop the app."
+        f"{hosting.closing_lines}"
     )
 
 
@@ -138,24 +157,30 @@ def make_responder(
     return respond
 
 
-def build_page(estimate: Callable[[Path, bool], Estimate], score: FinalScore) -> gr.Blocks:
-    cleaning = (CLEAN_EVERY_SECONDS, KEEP_COPIES_SECONDS)
+def build_page(
+    estimate: Callable[[Path, bool], Estimate], score: FinalScore, hosting: Hosting = THIS_COMPUTER
+) -> gr.Blocks:
+    cleaning = (CLEAN_EVERY_SECONDS, hosting.keep_copies_seconds)
     with gr.Blocks(title=TITLE, analytics_enabled=False, delete_cache=cleaning) as page:
         gr.Markdown(f"# {TITLE}", elem_id="title")
         gr.Markdown(WARNING, elem_id="warning")
+        if hosting.upload_warning:
+            gr.Markdown(hosting.upload_warning, elem_id="upload-warning")
         with gr.Row():
             with gr.Column():
                 xray = gr.Image(
                     type="filepath", image_mode=None, sources=["upload"], label="X-ray, PNG or JPG", height=380
                 )
                 xray.preprocess = uploaded_file
+                example_button = gr.Button(EXAMPLE_LABEL, visible=hosting.example is not None)
                 sex = gr.Radio(list(SEXES), label="Sex of the child")
                 button = gr.Button("Estimate bone age", variant="primary")
             with gr.Column():
                 answer = gr.HTML(WAITING, elem_id="answer")
                 picture = gr.Image(label=HEAT_LABEL, interactive=False, height=380, buttons=["fullscreen"])
-        gr.Markdown(limits_text(score), elem_id="limits")
+        gr.Markdown(limits_text(score, hosting), elem_id="limits")
         button.click(make_responder(estimate, score), [xray, sex], [answer, picture], api_name="estimate")
+        example_button.click(lambda: hosting.example, None, [xray, sex], api_visibility="private")
         gr.on([xray.change, sex.change], lambda: (WAITING, None), None, [answer, picture], api_visibility="private")
     return page
 
@@ -165,6 +190,18 @@ def make_theme() -> gr.themes.Base:
     return gr.themes.Base(
         primary_hue="blue", neutral_hue="slate", font=["Segoe UI", "system-ui", "sans-serif"], font_mono=["monospace"]
     )
+
+
+def launch_options() -> dict[str, Any]:
+    return {
+        "share": False,
+        "show_error": True,
+        "theme": make_theme(),
+        "css_paths": STYLE,
+        "footer_links": [],
+        "run_history": False,
+        "enable_monitoring": False,
+    }
 
 
 @contextmanager
@@ -193,16 +230,7 @@ def main() -> None:
     predictor = BoneAgePredictor(config, machine, torch.device(arguments.device))
     with upload_folder(Path(tempfile.gettempdir()) / f"boneage_demo_{arguments.port}"):
         build_page(predictor.estimate, load_final_score(config.metrics_json)).launch(
-            server_name=HOST,
-            server_port=arguments.port,
-            share=False,
-            show_error=True,
-            max_file_size=MAX_UPLOAD,
-            theme=make_theme(),
-            css_paths=STYLE,
-            footer_links=[],
-            run_history=False,
-            enable_monitoring=False,
+            server_name=HOST, server_port=arguments.port, max_file_size=MAX_UPLOAD, **launch_options()
         )
 
 

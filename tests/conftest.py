@@ -40,6 +40,11 @@ def draw_hand(months: int, rng: np.random.Generator) -> np.ndarray:
     return image
 
 
+def save_hand(path: Path) -> Path:
+    cv2.imwrite(str(path), draw_hand(120, np.random.default_rng(42)))
+    return path
+
+
 def write_yaml(path: Path, values: dict[str, object]) -> Path:
     path.write_text(yaml.safe_dump(values), encoding="utf-8")
     return path
