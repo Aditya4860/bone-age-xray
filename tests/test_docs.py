@@ -7,7 +7,7 @@ import pytest
 
 REPO = Path(__file__).parents[1]
 README, MODEL_CARD = "README.md", "MODEL_CARD.md"
-PAGES = (README, MODEL_CARD, "docs/data.md", "docs/reproduce.md")
+PAGES = (README, MODEL_CARD, "docs/data.md", "docs/reproduce.md", "docs/hosting.md")
 GROUP_NAMES = {"all": "All", "girls": "Girls", "boys": "Boys", "15+ years": "15 years and over"}
 RUN_ROWS = {
     "run0": "Baseline: always guess the average age for the child's sex",
